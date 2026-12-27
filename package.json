@@ -1,0 +1,18 @@
+{
+  "name": "antigravity-prism-lite",
+  "version": "2.1.1",
+  "private": true,
+  "type": "module",
+  "description": "Clean-room, modular, reversible UI theme suite, right-hand Prism Dock, local wallpaper studio, conversation polish, and dual-engine quota monitor for Google Antigravity 2.0 Desktop.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "daemon": "node sidecars/prism-daemon/main.mjs",
+    "install:plugin": "node scripts/install-plugin.mjs",
+    "uninstall:plugin": "node scripts/uninstall-plugin.mjs",
+    "probe:tokens": "node scripts/probe-theme-tokens.mjs"
+  }
+}

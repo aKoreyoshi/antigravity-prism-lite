@@ -1,0 +1,41 @@
+{
+  "id": "evergreen-slate",
+  "label": "森屿暗绿",
+  "name": "森屿暗绿",
+  "shortName": "森屿",
+  "collection": "classic",
+  "surfaceStyle": "glass",
+  "mode": "dark",
+  "description": "柔和墨绿深底 + 鼠尾草青点缀（长时间阅读极护眼）",
+  "preview": ["#0D1513", "#15231F", "#4FD1A5"],
+  "tokens": {
+    "canvas": "#0D1513",
+    "sidebar": "#101B18",
+    "surface": "rgba(21, 35, 31, 0.88)",
+    "surfaceSolid": "#15231F",
+    "subcard": "rgba(14, 25, 22, 0.78)",
+    "composer": "rgba(19, 32, 28, 0.90)",
+    "codeBg": "#09100E",
+    "codeText": "#CBE3DA",
+    "text": "#E5F0EC",
+    "muted": "#8FA89E",
+    "border": "rgba(110, 200, 168, 0.18)",
+    "accent": "#4FD1A5",
+    "accentEnd": "#2DD4BF",
+    "accentFg": "#071B15",
+    "accentSoft": "rgba(79, 209, 165, 0.15)",
+    "accentBorder": "rgba(79, 209, 165, 0.34)",
+    "capsuleBg": "rgba(16, 29, 25, 0.85)",
+    "capsuleBorder": "rgba(110, 231, 183, 0.30)",
+    "popoverBg": "rgba(15, 27, 23, 0.96)",
+    "track": "rgba(148, 184, 170, 0.18)",
+    "aura": "radial-gradient(ellipse 65% 48% at 85% 0%, rgba(79, 209, 165, 0.14), transparent 65%), radial-gradient(ellipse 50% 45% at 12% 100%, rgba(45, 212, 191, 0.10), transparent 65%)"
+  },
+  "heatScale": [
+    "rgba(148, 184, 170, 0.14)",
+    "rgba(79, 209, 165, 0.30)",
+    "rgba(79, 209, 165, 0.54)",
+    "rgba(79, 209, 165, 0.78)",
+    "#4FD1A5"
+  ]
+}

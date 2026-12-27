@@ -1,0 +1,12 @@
+node_modules/
+.DS_Store
+Thumbs.db
+*.log
+*.tmp
+.prism-dev-data/
+dist/
+coverage/
+
+# Local-only workspace rules & personal development memory
+AGENTS.md
+MEMORY.md

@@ -1,0 +1,41 @@
+{
+  "id": "daylight-crystal",
+  "label": "晴空水晶",
+  "name": "晴空水晶",
+  "shortName": "晴空",
+  "collection": "classic",
+  "surfaceStyle": "glass",
+  "mode": "light",
+  "description": "通透瓷白微冷底 + 清澈靛蓝强调色（白天干净通透）",
+  "preview": ["#F3F6FB", "#FFFFFF", "#3B6EF5"],
+  "tokens": {
+    "canvas": "#F3F6FB",
+    "sidebar": "#EBF0F8",
+    "surface": "rgba(255, 255, 255, 0.88)",
+    "surfaceSolid": "#FFFFFF",
+    "subcard": "rgba(241, 245, 252, 0.86)",
+    "composer": "rgba(255, 255, 255, 0.92)",
+    "codeBg": "#EBF1F9",
+    "codeText": "#253552",
+    "text": "#152033",
+    "muted": "#5C6E8A",
+    "border": "rgba(59, 102, 185, 0.16)",
+    "accent": "#3B6EF5",
+    "accentEnd": "#0EA5E9",
+    "accentFg": "#FFFFFF",
+    "accentSoft": "rgba(59, 110, 245, 0.11)",
+    "accentBorder": "rgba(59, 110, 245, 0.28)",
+    "capsuleBg": "rgba(255, 255, 255, 0.88)",
+    "capsuleBorder": "rgba(59, 110, 245, 0.26)",
+    "popoverBg": "rgba(255, 255, 255, 0.97)",
+    "track": "rgba(59, 102, 185, 0.14)",
+    "aura": "radial-gradient(ellipse 65% 48% at 85% 0%, rgba(59, 110, 245, 0.11), transparent 65%), radial-gradient(ellipse 50% 45% at 10% 100%, rgba(14, 165, 233, 0.08), transparent 65%)"
+  },
+  "heatScale": [
+    "rgba(59, 102, 185, 0.09)",
+    "rgba(59, 110, 245, 0.26)",
+    "rgba(59, 110, 245, 0.50)",
+    "rgba(59, 110, 245, 0.74)",
+    "#3B6EF5"
+  ]
+}

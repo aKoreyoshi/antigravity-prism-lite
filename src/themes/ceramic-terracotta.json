@@ -1,0 +1,41 @@
+{
+  "id": "ceramic-terracotta",
+  "label": "赤陶窑变",
+  "name": "赤陶窑变",
+  "shortName": "赤陶",
+  "collection": "ceramic",
+  "surfaceStyle": "matte",
+  "mode": "dark",
+  "description": "哑光窑变深陶土底色 + 暖橘赤陶釉色（温润沉静陶瓷质感）",
+  "preview": ["#191311", "#261D1A", "#DF7A57"],
+  "tokens": {
+    "canvas": "#191311",
+    "sidebar": "#1E1714",
+    "surface": "rgba(38, 29, 26, 0.94)",
+    "surfaceSolid": "#261D1A",
+    "subcard": "rgba(32, 24, 21, 0.90)",
+    "composer": "rgba(36, 27, 24, 0.96)",
+    "codeBg": "#120E0C",
+    "codeText": "#E8D9CF",
+    "text": "#F6EDE6",
+    "muted": "#B39B8F",
+    "border": "rgba(223, 122, 87, 0.20)",
+    "accent": "#DF7A57",
+    "accentEnd": "#F2B07B",
+    "accentFg": "#1B0E0A",
+    "accentSoft": "rgba(223, 122, 87, 0.16)",
+    "accentBorder": "rgba(223, 122, 87, 0.36)",
+    "capsuleBg": "rgba(34, 26, 23, 0.92)",
+    "capsuleBorder": "rgba(223, 122, 87, 0.32)",
+    "popoverBg": "rgba(32, 24, 21, 0.98)",
+    "track": "rgba(223, 180, 160, 0.16)",
+    "aura": "radial-gradient(ellipse 68% 52% at 82% 4%, rgba(223, 122, 87, 0.13), transparent 66%), radial-gradient(ellipse 52% 46% at 14% 96%, rgba(242, 176, 123, 0.08), transparent 66%)"
+  },
+  "heatScale": [
+    "rgba(223, 180, 160, 0.14)",
+    "rgba(223, 122, 87, 0.32)",
+    "rgba(223, 122, 87, 0.56)",
+    "rgba(223, 122, 87, 0.80)",
+    "#DF7A57"
+  ]
+}

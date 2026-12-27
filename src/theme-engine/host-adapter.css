@@ -1,0 +1,489 @@
+/*
+ * antigravity-prism-lite — Host CSS Adapter for Google Antigravity 2.0 (v2.40.0 verified)
+ * Maps declarative --prism-* tokens onto real Antigravity CSS custom properties and
+ * high-specificity host components (.surface-composer, .surface-composer-card, sidebar rows,
+ * new-conversation button, syntax tokens) so cross-mode switching (Dark host <-> Light theme
+ * and Light host <-> Dark theme) maintains full native contrast.
+ * Completely reversible: removing <style id="ag-prism-lite-style"> restores the native theme.
+ */
+
+:root[data-prism-theme],
+html[data-prism-theme],
+body[data-prism-theme],
+html[data-prism-theme] body[data-agy-theme][data-prism-theme] {
+  color-scheme: var(--prism-color-scheme) !important;
+
+  /* Core Antigravity v2.40.0 surface & shell tokens */
+  --background: var(--prism-canvas) !important;
+  --color-background: var(--prism-canvas) !important;
+  --body-background: var(--prism-canvas) !important;
+  --content: var(--prism-canvas) !important;
+  --shell: var(--prism-sidebar) !important;
+  --shell-canvas: var(--prism-canvas) !important;
+
+  /* Sidebar tokens */
+  --sidebar: var(--prism-sidebar) !important;
+  --color-sidebar: var(--prism-sidebar) !important;
+  --sidebar-muted: var(--prism-subcard) !important;
+  --sidebar-secondary: var(--prism-surface-solid) !important;
+
+  /* Card, glass composer & border tokens */
+  --radius: var(--prism-radius-md, 14px) !important;
+  --card: var(--prism-surface-solid) !important;
+  --card-border: var(--prism-border) !important;
+  --card-edge: var(--prism-border) !important;
+  --border: var(--prism-border) !important;
+  --glass: var(--prism-composer) !important;
+  --glass-border: var(--prism-capsule-border) !important;
+  --glass-highlight: var(--prism-accent-soft) !important;
+  --glass-shadow: var(--prism-glass-shadow) !important;
+  --nux-chip-shadow: var(--prism-nux-chip-shadow) !important;
+  --scrim: var(--prism-scrim) !important;
+  --row-bg: var(--prism-onyx-selected) !important;
+  --home-glow: var(--prism-accent-soft) !important;
+
+  /* Antigravity v2.40+ onyx surface tokens (prevents cross-polarity toggle/settings contrast mismatch) */
+  --onyx-frame: var(--prism-onyx-frame) !important;
+  --onyx-well: var(--prism-onyx-well) !important;
+  --onyx-raised: var(--prism-onyx-raised) !important;
+  --onyx-selected: var(--prism-onyx-selected) !important;
+  --onyx-key: var(--prism-onyx-key) !important;
+
+  /* Typography & subtle surface tints */
+  --foreground: var(--prism-text) !important;
+  --muted: var(--prism-accent-soft) !important;
+  --muted-foreground: var(--prism-muted) !important;
+  --placeholder: var(--prism-muted) !important;
+  --code-foreground: var(--prism-code-text) !important;
+
+  /* Accent, primary & CTA tokens */
+  --primary: var(--prism-accent) !important;
+  --primary-foreground: var(--prism-accent-fg) !important;
+  --cta: var(--prism-accent) !important;
+  --cta-foreground: var(--prism-accent-fg) !important;
+  --secondary: var(--prism-subcard) !important;
+  --secondary-foreground: var(--prism-text) !important;
+  --accent: var(--prism-accent-soft) !important;
+  --link: var(--prism-accent) !important;
+  --focus-ring-color: var(--prism-accent) !important;
+  --bg-selection: var(--prism-accent-soft) !important;
+  --bg-selection-overlay: var(--prism-accent-soft) !important;
+
+  /* Mode-matched syntax highlighting */
+  --syntax-default-fg: var(--prism-code-text) !important;
+  --syntax-keyword: var(--prism-syn-keyword) !important;
+  --syntax-string: var(--prism-syn-string) !important;
+  --syntax-function: var(--prism-syn-function) !important;
+  --syntax-number: var(--prism-syn-number) !important;
+  --syntax-constant: var(--prism-syn-number) !important;
+  --syntax-attr-name: var(--prism-syn-number) !important;
+  --syntax-attr-value: var(--prism-syn-string) !important;
+  --syntax-comment: var(--prism-syn-comment) !important;
+  --syntax-operator: var(--prism-syn-operator) !important;
+  --syntax-regex: var(--prism-syn-operator) !important;
+  --syntax-variable: var(--prism-syn-variable) !important;
+  --syntax-property: var(--prism-syn-variable) !important;
+  --syntax-tag: var(--prism-syn-variable) !important;
+  --syntax-class-name: var(--prism-syn-type) !important;
+  --syntax-builtin: var(--prism-syn-type) !important;
+
+  /* MCP App / Host parity variables */
+  --color-background-primary: var(--prism-canvas) !important;
+  --color-background-secondary: var(--prism-sidebar) !important;
+  --color-background-tertiary: var(--prism-surface-solid) !important;
+  --color-text-primary: var(--prism-text) !important;
+  --color-text-secondary: var(--prism-muted) !important;
+  --color-border-primary: var(--prism-border) !important;
+  --color-ring-primary: var(--prism-accent) !important;
+}
+
+html[data-prism-theme],
+body[data-prism-theme] {
+  background-color: var(--prism-canvas) !important;
+  background-image: var(--prism-aura) !important;
+  background-attachment: fixed !important;
+  color: var(--prism-text) !important;
+}
+
+/* Canvas background stays solid under z-index:2 blend-mode 0/1 ambient canvas */
+html[data-prism-theme] [data-testid="conversation-view"] {
+  background-color: var(--prism-canvas) !important;
+  background-image: var(--prism-aura) !important;
+  background-attachment: local !important;
+}
+
+/* Seamless transcript-to-composer boundary:
+   Hide host's opaque 48px solid-color bottom fade strip (which cuts a visible seam across radial
+   auras and custom wallpapers) and replace it with a true alpha CSS mask-image on the scroll viewport. */
+html[data-prism-theme] [data-testid="conversation-view"] div[style*="linear-gradient(to top, var(--background)"],
+html[data-prism-wallpaper="on"] [data-testid="conversation-view"] div[style*="linear-gradient(to top, var(--background)"] {
+  display: none !important;
+  opacity: 0 !important;
+  background: transparent !important;
+}
+
+html[data-prism-theme] [data-testid="autoscroll-viewport"],
+html[data-prism-wallpaper="on"] [data-testid="autoscroll-viewport"] {
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0px,
+    #000 28px,
+    #000 calc(100% - 34px),
+    transparent 100%
+  ) !important;
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0px,
+    #000 28px,
+    #000 calc(100% - 34px),
+    transparent 100%
+  ) !important;
+}
+
+/* Left sidebar active row, hover row, and + New Conversation button (cross-mode contrast fix) */
+html[data-prism-theme] body[data-prism-theme] [data-testid="conversation-row-sidebar"][data-active="true"],
+html[data-prism-theme] body[data-prism-theme] [data-testid="conversation-row-sidebar"][data-selected="true"],
+html[data-prism-theme] body[data-prism-theme] [data-testid="conversation-row-sidebar"][aria-selected="true"],
+html[data-prism-theme] body[data-prism-theme] .agy-sidebar-row[data-active="true"],
+html[data-prism-theme] body[data-prism-theme] .agy-sidebar-row[data-selected="true"] {
+  background-color: var(--prism-sidebar-active-bg) !important;
+  color: var(--prism-text) !important;
+  box-shadow: inset 0 0 0 1px var(--prism-accent-border) !important;
+}
+
+html[data-prism-theme] body[data-prism-theme] [data-testid="conversation-row-sidebar"]:hover,
+html[data-prism-theme] body[data-prism-theme] .agy-sidebar-row:hover {
+  background-color: var(--prism-sidebar-hover-bg) !important;
+  color: var(--prism-text) !important;
+}
+
+html[data-prism-theme] body[data-prism-theme] [data-testid="new-conversation-button"] {
+  background-color: var(--prism-new-chat-bg) !important;
+  color: var(--prism-text) !important;
+  border: 1px solid var(--prism-border) !important;
+}
+
+html[data-prism-theme] body[data-prism-theme] [data-testid="new-conversation-button"]:hover {
+  background-color: var(--prism-sidebar-active-bg) !important;
+  border-color: var(--prism-accent-border) !important;
+}
+
+/* Cross-polarity protection for Antigravity Settings segmented toggle groups, switches & selects */
+html[data-prism-theme] body[data-prism-theme] [data-slot="toggle-group"],
+html[data-prism-theme] body[data-agy-theme][data-prism-theme] [data-slot="toggle-group"],
+html[data-prism-theme] body[data-agy-theme].dark[data-prism-theme] [data-slot="toggle-group"] {
+  background-color: var(--prism-onyx-well) !important;
+  border-color: var(--prism-toggle-border) !important;
+  color: var(--prism-muted) !important;
+}
+
+html[data-prism-theme] body[data-prism-theme] [data-slot="toggle-group"] > button,
+html[data-prism-theme] body[data-agy-theme][data-prism-theme] [data-slot="toggle-group"] > button,
+html[data-prism-theme] body[data-agy-theme].dark[data-prism-theme] [data-slot="toggle-group"] > button {
+  color: var(--prism-muted) !important;
+}
+
+html[data-prism-theme] body[data-prism-theme] [data-slot="toggle-group"] > button:hover,
+html[data-prism-theme] body[data-agy-theme][data-prism-theme] [data-slot="toggle-group"] > button:hover {
+  color: var(--prism-text) !important;
+}
+
+html[data-prism-theme] body[data-prism-theme] [data-slot="toggle-group"] > button[data-pressed],
+html[data-prism-theme] body[data-agy-theme][data-prism-theme] [data-slot="toggle-group"] > button[data-pressed],
+html[data-prism-theme] body[data-agy-theme].dark[data-prism-theme] [data-slot="toggle-group"] > button[data-pressed],
+html[data-prism-theme] body[data-prism-theme] [data-slot="toggle-group"] > button[aria-pressed="true"],
+html[data-prism-theme] body[data-prism-theme] [data-slot="toggle-group"] > button[data-state="on"] {
+  background-color: var(--prism-onyx-key) !important;
+  color: var(--prism-text) !important;
+  box-shadow: var(--prism-toggle-key-shadow) !important;
+}
+
+html[data-prism-theme] body[data-prism-theme] [role="switch"][aria-checked="false"],
+html[data-prism-theme] body[data-agy-theme][data-prism-theme] [role="switch"][aria-checked="false"] {
+  background-color: var(--prism-track) !important;
+}
+
+html[data-prism-theme] body[data-prism-theme] [role="switch"][aria-checked="true"],
+html[data-prism-theme] body[data-agy-theme][data-prism-theme] [role="switch"][aria-checked="true"] {
+  background-color: var(--prism-accent) !important;
+}
+
+html[data-prism-theme] body[data-prism-theme] [data-slot="select-trigger"] {
+  background-color: var(--prism-subcard) !important;
+  color: var(--prism-text) !important;
+  border-color: var(--prism-border) !important;
+}
+
+/* Native composer: remove host 4px dark shadow ring & add two-state prismatic border
+   State 1 (idle hover): top & bottom borders illuminate in prism spectrum following --prism-cx
+   State 2 (generating): full 360deg perimeter flows with rotating conic prism beam */
+@property --prism-beam-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@keyframes prism-beam-spin {
+  to { --prism-beam-angle: 360deg; }
+}
+
+@keyframes prism-shimmer-x {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 200% 50%; }
+}
+
+html[data-prism-theme] body[data-prism-theme] [data-testid="agent-input-box"] {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  border-radius: 22px !important;
+}
+
+html[data-prism-theme] body[data-prism-theme] [data-testid="agent-input-box"] .surface-composer {
+  position: relative !important;
+  overflow: hidden !important;
+  padding: 2px !important;
+  border-radius: 22px !important;
+  background: var(--prism-subcard) !important;
+  border: 1px solid var(--prism-border) !important;
+  box-shadow: var(--prism-composer-shadow) !important;
+  transition: box-shadow 220ms ease, border-color 200ms ease !important;
+}
+
+/* Hollow 2px perimeter ring (mask-composite: exclude) so inner header bar & textarea stay 100% clean */
+html[data-prism-theme] body[data-prism-theme] [data-testid="agent-input-box"] .surface-composer::after {
+  content: "" !important;
+  position: absolute !important;
+  inset: -1px !important;
+  padding: 2.25px !important;
+  border-radius: inherit !important;
+  z-index: 6 !important;
+  pointer-events: none !important;
+  opacity: 0;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  transition: opacity 200ms ease;
+}
+
+/* State 1: Idle hover -> full 4-side 2D prismatic 3-lobe spectrum tracking (cx, cy) around all edges & corners */
+html[data-prism-theme] body[data-prism-theme] [data-testid="agent-input-box"][data-prism-composer-hover="1"]:not([data-prism-generating="1"]) .surface-composer::after {
+  opacity: 1 !important;
+  background:
+    radial-gradient(155px 145px at calc(var(--prism-cx, 50%) - 46px) calc(var(--prism-cy, 50%) - 24px), #38BDF8 0%, rgba(99, 102, 241, 0.78) 46%, transparent 82%),
+    radial-gradient(150px 145px at var(--prism-cx, 50%) var(--prism-cy, 50%), #EC4899 0%, rgba(168, 85, 247, 0.84) 45%, transparent 80%),
+    radial-gradient(155px 145px at calc(var(--prism-cx, 50%) + 46px) calc(var(--prism-cy, 50%) + 24px), #F59E0B 0%, rgba(16, 185, 129, 0.78) 46%, transparent 82%) !important;
+}
+
+/* State 2: AI responding -> full 360deg hollow perimeter rotating prismatic beam */
+html[data-prism-theme] body[data-prism-theme] [data-testid="agent-input-box"][data-prism-generating="1"] .surface-composer::after {
+  opacity: 1 !important;
+  background: conic-gradient(
+    from var(--prism-beam-angle),
+    #38BDF8 0deg,
+    #6366F1 62deg,
+    #A855F7 120deg,
+    #EC4899 180deg,
+    #F59E0B 240deg,
+    #10B981 300deg,
+    #38BDF8 360deg
+  ) !important;
+  animation: prism-beam-spin 2.4s linear infinite !important;
+}
+
+html[data-prism-theme] body[data-prism-theme] [data-testid="agent-input-box"][data-prism-generating="1"] .surface-composer {
+  border-color: transparent !important;
+  box-shadow:
+    0 0 22px -6px rgba(99, 102, 241, 0.42),
+    0 0 14px -5px rgba(236, 72, 153, 0.30),
+    var(--prism-composer-shadow) !important;
+}
+
+html[data-prism-theme] body[data-prism-theme] [data-testid="agent-input-box"] .surface-composer-card {
+  position: relative !important;
+  z-index: 1 !important;
+  border-radius: 19px !important;
+  background: var(--prism-surface-solid) !important;
+  color: var(--prism-text) !important;
+  box-shadow: none !important;
+}
+
+/* Code blocks & editor inputs */
+html[data-prism-theme] pre {
+  background-color: var(--prism-code-bg) !important;
+  border-color: var(--prism-border) !important;
+  color: var(--prism-code-text) !important;
+}
+
+html[data-prism-theme] textarea,
+html[data-prism-theme] [contenteditable="true"] {
+  color: var(--prism-text) !important;
+  caret-color: var(--prism-accent) !important;
+}
+
+/* Subtle refined scrollbars */
+html[data-prism-theme] ::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+html[data-prism-theme] ::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+html[data-prism-theme] ::-webkit-scrollbar-thumb {
+  background: var(--prism-border);
+  border-radius: 999px;
+}
+
+html[data-prism-theme] ::-webkit-scrollbar-thumb:hover {
+  background: var(--prism-accent-border);
+}
+
+/* v2 Appearance tuning: radius scale, blur, font scale, wallpaper transparency & Dock pinned layout */
+html[data-prism-theme] body[data-prism-theme] [data-testid="conversation-row-sidebar"],
+html[data-prism-theme] body[data-prism-theme] .agy-sidebar-row {
+  border-radius: var(--prism-radius-sm, 8px) !important;
+}
+
+html[data-prism-theme] body[data-prism-theme] [data-testid="new-conversation-button"] {
+  border-radius: var(--prism-radius-md, 14px) !important;
+}
+
+html[data-prism-theme] pre {
+  border-radius: var(--prism-radius-md, 14px) !important;
+}
+
+html[data-prism-theme] [data-testid="user-message-bubble"],
+html[data-prism-theme] [data-testid="user-message"] > div {
+  border-radius: var(--prism-radius-md, 14px) !important;
+}
+
+html[data-prism-theme] body[data-prism-theme] [data-testid="agent-input-box"] {
+  border-radius: var(--prism-radius-lg, 20px) !important;
+}
+
+html[data-prism-theme] body[data-prism-theme] [data-testid="agent-input-box"] .surface-composer {
+  border-radius: var(--prism-radius-lg, 20px) !important;
+  backdrop-filter: blur(var(--prism-glass-blur, 16px)) !important;
+  -webkit-backdrop-filter: blur(var(--prism-glass-blur, 16px)) !important;
+}
+
+html[data-prism-theme] body[data-prism-theme] [data-testid="agent-input-box"] .surface-composer-card {
+  border-radius: calc(var(--prism-radius-lg, 20px) - 2px) !important;
+  background: color-mix(in srgb, var(--prism-surface-solid) 88%, transparent) !important;
+  backdrop-filter: blur(var(--prism-glass-blur, 16px)) !important;
+  -webkit-backdrop-filter: blur(var(--prism-glass-blur, 16px)) !important;
+}
+
+html[data-prism-theme] [data-testid="conversation-view"] [data-testid="agent-response"],
+html[data-prism-theme] [data-testid="conversation-view"] [data-testid="user-message"],
+html[data-prism-theme] [data-testid="conversation-view"] [data-testid="planner-response-text"],
+html[data-prism-theme] [data-testid="conversation-view"] .prose,
+html[data-prism-theme] [data-testid="conversation-view"] .markdown-body {
+  zoom: var(--prism-font-scale, 1);
+}
+
+/* Fallback CSS transition when View Transitions API is skipped or unavailable */
+html[data-prism-theme-transition="1"],
+html[data-prism-theme-transition="1"] body,
+html[data-prism-theme-transition="1"] [data-testid="conversation-view"],
+html[data-prism-theme-transition="1"] .bg-sidebar,
+html[data-prism-theme-transition="1"] [data-testid="sidebar-split"],
+html[data-prism-theme-transition="1"] [data-testid="agent-input-box"] .surface-composer,
+html[data-prism-theme-transition="1"] [data-testid="agent-input-box"] .surface-composer-card {
+  transition:
+    background-color 300ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 240ms ease,
+    border-color 240ms ease,
+    box-shadow 300ms ease !important;
+}
+
+/* When local wallpaper channel is active, override canvas, shell AND left sidebar tokens to 100% transparent */
+:root[data-prism-wallpaper="on"],
+html[data-prism-wallpaper="on"],
+html[data-prism-wallpaper="on"] body,
+html[data-prism-wallpaper="on"] body[data-agy-theme],
+html[data-prism-theme][data-prism-wallpaper="on"],
+html[data-prism-theme][data-prism-wallpaper="on"] body[data-prism-theme],
+html[data-prism-theme][data-prism-wallpaper="on"] body[data-agy-theme][data-prism-theme] {
+  --background: transparent !important;
+  --color-background: transparent !important;
+  --color-background-primary: transparent !important;
+  --color-background-secondary: transparent !important;
+  --body-background: transparent !important;
+  --content: transparent !important;
+  --shell: transparent !important;
+  --shell-canvas: transparent !important;
+  --sidebar: transparent !important;
+  --color-sidebar: transparent !important;
+  --sidebar-muted: transparent !important;
+  --sidebar-secondary: transparent !important;
+}
+
+html[data-prism-wallpaper="on"],
+html[data-prism-wallpaper="on"] body,
+html[data-prism-theme][data-prism-wallpaper="on"],
+html[data-prism-theme][data-prism-wallpaper="on"] body[data-prism-theme],
+html[data-prism-theme][data-prism-wallpaper="on"] [data-testid="conversation-view"],
+html[data-prism-wallpaper="on"] #root,
+html[data-prism-wallpaper="on"] .agy-shell,
+html[data-prism-wallpaper="on"] .agy-inset-shell,
+html[data-prism-wallpaper="on"] .agy-sheet,
+html[data-prism-wallpaper="on"] .agy-home,
+html[data-prism-wallpaper="on"] .browser-hole-opaque,
+html[data-prism-wallpaper="on"] main,
+html[data-prism-wallpaper="on"] [data-testid="main-content-body"],
+html[data-prism-wallpaper="on"] [data-testid="conversation-view"],
+html[data-prism-wallpaper="on"] [data-testid="overview-panel-host"],
+html[data-prism-wallpaper="on"] [data-testid="aux-pane-split"],
+html[data-prism-wallpaper="on"] [data-testid="autoscroll-viewport"],
+html[data-prism-wallpaper="on"] [data-testid="sidebar-split"],
+html[data-prism-wallpaper="on"] [data-testid="conversation-list-sidebar"],
+html[data-prism-wallpaper="on"] [data-testid="pane-titlebar"],
+html[data-prism-wallpaper="on"] [data-testid="titlebar"],
+html[data-prism-wallpaper="on"] .bg-sidebar,
+html[data-prism-wallpaper="on"] .bg-shell,
+html[data-prism-wallpaper="on"] .bg-background,
+html[data-prism-wallpaper="on"] .bg-content,
+html[data-prism-wallpaper="on"] .bg-shell-canvas {
+  background-color: transparent !important;
+  background-image: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+html[data-prism-wallpaper="on"] #root,
+html[data-prism-wallpaper="on"] .agy-shell {
+  position: relative !important;
+  z-index: 1 !important;
+}
+
+html[data-prism-wallpaper="on"] body[data-prism-theme] [data-testid="conversation-row-sidebar"][data-active="true"],
+html[data-prism-wallpaper="on"] body[data-prism-theme] [data-testid="conversation-row-sidebar"][data-selected="true"],
+html[data-prism-wallpaper="on"] body[data-prism-theme] [data-testid="conversation-row-sidebar"][aria-selected="true"],
+html[data-prism-wallpaper="on"] body[data-prism-theme] .agy-sidebar-row[data-active="true"],
+html[data-prism-wallpaper="on"] body[data-prism-theme] .agy-sidebar-row[data-selected="true"] {
+  background-color: color-mix(in srgb, var(--prism-surface-solid, #151d30) 56%, transparent) !important;
+  backdrop-filter: blur(8px) !important;
+}
+
+html[data-prism-wallpaper="on"] body[data-prism-theme] [data-testid="new-conversation-button"] {
+  background-color: color-mix(in srgb, var(--prism-surface-solid, #151d30) 54%, transparent) !important;
+  backdrop-filter: blur(8px) !important;
+}
+
+html[data-prism-wallpaper="on"] [data-testid="agent-input-box"] .surface-composer-card {
+  background: color-mix(in srgb, var(--prism-surface-solid, #151d30) 76%, transparent) !important;
+  backdrop-filter: blur(var(--prism-glass-blur, 14px)) !important;
+  -webkit-backdrop-filter: blur(var(--prism-glass-blur, 14px)) !important;
+}
+
+/* Yield right edge when Prism Dock is pinned */
+html[data-prism-dock-pinned="1"] body {
+  padding-right: var(--prism-dock-width, 408px) !important;
+  box-sizing: border-box !important;
+  transition: padding-right 180ms cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+

@@ -1,0 +1,41 @@
+{
+  "id": "obsidian-night",
+  "label": "黑曜深蓝",
+  "name": "黑曜深蓝",
+  "shortName": "黑曜",
+  "collection": "classic",
+  "surfaceStyle": "glass",
+  "mode": "dark",
+  "description": "深邃冷暗底色 + 冰蓝棱镜高光 + 微磨砂卡片（夜间编码首选）",
+  "preview": ["#0B0F19", "#151D30", "#60A5FA"],
+  "tokens": {
+    "canvas": "#0B0F19",
+    "sidebar": "#0E1424",
+    "surface": "rgba(21, 29, 48, 0.86)",
+    "surfaceSolid": "#151D30",
+    "subcard": "rgba(14, 21, 38, 0.78)",
+    "composer": "rgba(18, 26, 44, 0.90)",
+    "codeBg": "#070B14",
+    "codeText": "#CBD5E1",
+    "text": "#E8EEF9",
+    "muted": "#8E9EB8",
+    "border": "rgba(125, 162, 255, 0.18)",
+    "accent": "#60A5FA",
+    "accentEnd": "#818CF8",
+    "accentFg": "#091120",
+    "accentSoft": "rgba(96, 165, 250, 0.15)",
+    "accentBorder": "rgba(96, 165, 250, 0.34)",
+    "capsuleBg": "rgba(15, 23, 42, 0.84)",
+    "capsuleBorder": "rgba(147, 197, 253, 0.32)",
+    "popoverBg": "rgba(14, 21, 38, 0.95)",
+    "track": "rgba(148, 163, 184, 0.18)",
+    "aura": "radial-gradient(ellipse 65% 48% at 88% 0%, rgba(96, 165, 250, 0.14), transparent 65%), radial-gradient(ellipse 50% 45% at 10% 100%, rgba(129, 140, 248, 0.10), transparent 65%)"
+  },
+  "heatScale": [
+    "rgba(148, 163, 184, 0.14)",
+    "rgba(96, 165, 250, 0.30)",
+    "rgba(96, 165, 250, 0.54)",
+    "rgba(96, 165, 250, 0.78)",
+    "#60A5FA"
+  ]
+}

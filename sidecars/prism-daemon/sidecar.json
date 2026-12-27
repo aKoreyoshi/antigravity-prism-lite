@@ -1,0 +1,7 @@
+{
+  "command": "node",
+  "args": ["main.mjs"],
+  "restart_policy": "always",
+  "display_name": "Prism Lite Daemon",
+  "description": "Zero-dependency local sidecar managing agy CLI quota caching, read-only transcript insights, and optional minimal-privilege loopback theme injection."
+}

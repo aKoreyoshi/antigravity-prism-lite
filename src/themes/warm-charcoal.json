@@ -1,0 +1,41 @@
+{
+  "id": "warm-charcoal",
+  "label": "暖炭柔夜",
+  "name": "暖炭柔夜",
+  "shortName": "暖炭",
+  "collection": "classic",
+  "surfaceStyle": "glass",
+  "mode": "dark",
+  "description": "低蓝光柔和炭黑底色 + 琥珀暖金高光（深夜护眼沉浸）",
+  "preview": ["#121110", "#1E1B18", "#E59A5C"],
+  "tokens": {
+    "canvas": "#121110",
+    "sidebar": "#171513",
+    "surface": "rgba(30, 27, 24, 0.88)",
+    "surfaceSolid": "#1E1B18",
+    "subcard": "rgba(25, 22, 19, 0.82)",
+    "composer": "rgba(28, 24, 21, 0.92)",
+    "codeBg": "#0D0C0B",
+    "codeText": "#DFD6CA",
+    "text": "#F4EFE8",
+    "muted": "#A69B8E",
+    "border": "rgba(235, 206, 174, 0.16)",
+    "accent": "#E59A5C",
+    "accentEnd": "#F0B96B",
+    "accentFg": "#1B1209",
+    "accentSoft": "rgba(229, 154, 92, 0.16)",
+    "accentBorder": "rgba(229, 154, 92, 0.36)",
+    "capsuleBg": "rgba(28, 24, 21, 0.88)",
+    "capsuleBorder": "rgba(240, 185, 107, 0.30)",
+    "popoverBg": "rgba(26, 22, 19, 0.96)",
+    "track": "rgba(214, 196, 176, 0.16)",
+    "aura": "radial-gradient(ellipse 65% 48% at 86% 0%, rgba(229, 154, 92, 0.13), transparent 65%), radial-gradient(ellipse 50% 45% at 12% 100%, rgba(240, 185, 107, 0.09), transparent 65%)"
+  },
+  "heatScale": [
+    "rgba(214, 196, 176, 0.13)",
+    "rgba(229, 154, 92, 0.30)",
+    "rgba(229, 154, 92, 0.54)",
+    "rgba(229, 154, 92, 0.78)",
+    "#E59A5C"
+  ]
+}

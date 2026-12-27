@@ -1,0 +1,41 @@
+{
+  "id": "ceramic-lilac-mint",
+  "label": "丁香薄荷",
+  "name": "丁香薄荷",
+  "shortName": "丁香",
+  "collection": "ceramic",
+  "surfaceStyle": "matte",
+  "mode": "light",
+  "description": "淡紫丁香陶瓷柔底 + 清爽薄荷紫罗兰双色点缀（轻盈舒缓）",
+  "preview": ["#F4F2F8", "#FCFBFE", "#7C5CE6"],
+  "tokens": {
+    "canvas": "#F4F2F8",
+    "sidebar": "#ECE8F4",
+    "surface": "rgba(252, 251, 254, 0.95)",
+    "surfaceSolid": "#FCFBFE",
+    "subcard": "rgba(241, 237, 249, 0.92)",
+    "composer": "rgba(252, 251, 254, 0.97)",
+    "codeBg": "#EAE5F4",
+    "codeText": "#2E2546",
+    "text": "#211B33",
+    "muted": "#6D6485",
+    "border": "rgba(124, 92, 230, 0.17)",
+    "accent": "#7C5CE6",
+    "accentEnd": "#2BB39A",
+    "accentFg": "#FFFFFF",
+    "accentSoft": "rgba(124, 92, 230, 0.11)",
+    "accentBorder": "rgba(124, 92, 230, 0.28)",
+    "capsuleBg": "rgba(252, 251, 254, 0.94)",
+    "capsuleBorder": "rgba(124, 92, 230, 0.26)",
+    "popoverBg": "rgba(252, 251, 254, 0.98)",
+    "track": "rgba(124, 92, 230, 0.14)",
+    "aura": "radial-gradient(ellipse 66% 48% at 86% 2%, rgba(124, 92, 230, 0.10), transparent 66%), radial-gradient(ellipse 52% 46% at 10% 98%, rgba(43, 179, 154, 0.09), transparent 66%)"
+  },
+  "heatScale": [
+    "rgba(124, 92, 230, 0.10)",
+    "rgba(124, 92, 230, 0.28)",
+    "rgba(124, 92, 230, 0.52)",
+    "rgba(124, 92, 230, 0.76)",
+    "#7C5CE6"
+  ]
+}

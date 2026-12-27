@@ -1,0 +1,41 @@
+{
+  "id": "ceramic-porcelain",
+  "label": "天青白瓷",
+  "name": "天青白瓷",
+  "shortName": "白瓷",
+  "collection": "ceramic",
+  "surfaceStyle": "matte",
+  "mode": "light",
+  "description": "素雅汝窑天青白瓷底色 + 霁青灰蓝釉彩（柔和哑光日间工作台）",
+  "preview": ["#F2F4F2", "#FAFBF9", "#3B7A8C"],
+  "tokens": {
+    "canvas": "#F2F4F2",
+    "sidebar": "#E8ECEA",
+    "surface": "rgba(250, 251, 249, 0.95)",
+    "surfaceSolid": "#FAFBF9",
+    "subcard": "rgba(238, 242, 240, 0.92)",
+    "composer": "rgba(250, 251, 249, 0.97)",
+    "codeBg": "#E6ECEB",
+    "codeText": "#23363C",
+    "text": "#1A272B",
+    "muted": "#5E7176",
+    "border": "rgba(59, 122, 140, 0.18)",
+    "accent": "#3B7A8C",
+    "accentEnd": "#5397A3",
+    "accentFg": "#FFFFFF",
+    "accentSoft": "rgba(59, 122, 140, 0.12)",
+    "accentBorder": "rgba(59, 122, 140, 0.30)",
+    "capsuleBg": "rgba(250, 251, 249, 0.94)",
+    "capsuleBorder": "rgba(59, 122, 140, 0.28)",
+    "popoverBg": "rgba(250, 251, 249, 0.98)",
+    "track": "rgba(59, 122, 140, 0.14)",
+    "aura": "radial-gradient(ellipse 66% 50% at 86% 2%, rgba(59, 122, 140, 0.10), transparent 66%), radial-gradient(ellipse 52% 46% at 10% 98%, rgba(83, 151, 163, 0.08), transparent 66%)"
+  },
+  "heatScale": [
+    "rgba(59, 122, 140, 0.10)",
+    "rgba(59, 122, 140, 0.28)",
+    "rgba(59, 122, 140, 0.52)",
+    "rgba(59, 122, 140, 0.76)",
+    "#3B7A8C"
+  ]
+}

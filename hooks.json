@@ -1,0 +1,18 @@
+{
+  "prism-lite-turn-signal": {
+    "PreInvocation": [
+      {
+        "type": "command",
+        "command": "node hooks/signal.mjs",
+        "timeout": 5
+      }
+    ],
+    "Stop": [
+      {
+        "type": "command",
+        "command": "node hooks/signal.mjs",
+        "timeout": 5
+      }
+    ]
+  }
+}
