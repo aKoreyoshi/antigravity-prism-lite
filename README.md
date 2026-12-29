@@ -26,7 +26,6 @@
   <img src="docs/media/hero-dark.webp" width="100%" alt="antigravity-prism-lite 实际界面效果" />
 </picture>
 
-<sub>实机截图，仅隐去了左侧个人历史对话列表。</sub>
 
 </div>
 
