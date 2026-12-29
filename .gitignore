@@ -10,3 +10,6 @@ coverage/
 # Local-only workspace rules & personal development memory
 AGENTS.md
 MEMORY.md
+
+# Local-only raw user reference media (never push to GitHub)
+assets/img/

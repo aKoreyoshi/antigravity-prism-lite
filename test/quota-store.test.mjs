@@ -103,6 +103,31 @@ test('normalizes Obsidian-style renderer-proxy quotaSummary payload into unified
   assert.equal(snap.groups[0].buckets[0].remainingPercent, 74);
   assert.equal(snap.groups[0].buckets[1].window, 'weekly');
   assert.equal(snap.groups[0].buckets[1].timerState, 'counting');
+
+  // Full (100%) 5h bucket must suppress prospective/stale server resetTime and remain idle
+  const full5h = normalizeRendererQuotaPayload({
+    quotaSummaryLive: false,
+    quotaSummary: {
+      groups: [
+        {
+          displayName: 'Gemini Models',
+          buckets: [
+            { bucketId: 'gemini-5h', window: '5h', remainingFraction: 1, resetTime: { seconds: 1798564594, nanos: 0 } },
+          ],
+        },
+      ],
+    },
+    userStatus: {
+      cascadeModelConfigData: {
+        clientModelConfigs: [
+          { label: 'Gemini Neon (High)', quotaInfo: { remainingFraction: 1, resetTime: { seconds: 1798564594, nanos: 0 } } },
+        ],
+      },
+    },
+  }, new Date('2026-12-29T12:00:00Z'));
+  assert.equal(full5h.groups[0].buckets[0].remainingPercent, 100);
+  assert.equal(full5h.groups[0].buckets[0].resetTime, null);
+  assert.equal(full5h.groups[0].buckets[0].timerState, 'idle');
 });
 
 test('handles Protobuf BigInt resetTime timestamps and JSON-string CDP payloads without throwing', async () => {

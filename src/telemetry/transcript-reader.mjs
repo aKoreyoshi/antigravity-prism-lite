@@ -85,8 +85,11 @@ export function formatLocalDateKey(dateObj) {
   return `${y}-${m}-${d}`;
 }
 
+export const TRANSCRIPT_PARSER_VERSION = 2;
+
 export async function parseTranscriptFile(fileInfo) {
   const summary = {
+    parserVersion: TRANSCRIPT_PARSER_VERSION,
     sessionId: fileInfo.sessionId,
     source: fileInfo.source,
     filePath: fileInfo.filePath,
@@ -156,9 +159,10 @@ export async function parseTranscriptFile(fileInfo) {
         summary.cacheReadTokens += cache;
         summary.outputTokens += output;
 
-        const ctx = input + cache;
-        summary.latestContextTokens = ctx;
-        summary.latestCacheHitRate = ctx > 0 ? cache / ctx : 0;
+        const promptTokens = input + cache;
+        // Include output_tokens of the completed reply because it now occupies the active context window
+        summary.latestContextTokens = promptTokens + output;
+        summary.latestCacheHitRate = promptTokens > 0 ? cache / promptTokens : 0;
 
         const modelName = typeof step.model === 'string' && step.model.trim()
           ? step.model.trim()

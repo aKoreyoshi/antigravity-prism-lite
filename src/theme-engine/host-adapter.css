@@ -400,85 +400,9 @@ html[data-prism-theme-transition="1"] [data-testid="agent-input-box"] .surface-c
     box-shadow 300ms ease !important;
 }
 
-/* When local wallpaper channel is active, override canvas, shell AND left sidebar tokens to 100% transparent */
-:root[data-prism-wallpaper="on"],
-html[data-prism-wallpaper="on"],
-html[data-prism-wallpaper="on"] body,
-html[data-prism-wallpaper="on"] body[data-agy-theme],
-html[data-prism-theme][data-prism-wallpaper="on"],
-html[data-prism-theme][data-prism-wallpaper="on"] body[data-prism-theme],
-html[data-prism-theme][data-prism-wallpaper="on"] body[data-agy-theme][data-prism-theme] {
-  --background: transparent !important;
-  --color-background: transparent !important;
-  --color-background-primary: transparent !important;
-  --color-background-secondary: transparent !important;
-  --body-background: transparent !important;
-  --content: transparent !important;
-  --shell: transparent !important;
-  --shell-canvas: transparent !important;
-  --sidebar: transparent !important;
-  --color-sidebar: transparent !important;
-  --sidebar-muted: transparent !important;
-  --sidebar-secondary: transparent !important;
-}
-
-html[data-prism-wallpaper="on"],
-html[data-prism-wallpaper="on"] body,
-html[data-prism-theme][data-prism-wallpaper="on"],
-html[data-prism-theme][data-prism-wallpaper="on"] body[data-prism-theme],
-html[data-prism-theme][data-prism-wallpaper="on"] [data-testid="conversation-view"],
-html[data-prism-wallpaper="on"] #root,
-html[data-prism-wallpaper="on"] .agy-shell,
-html[data-prism-wallpaper="on"] .agy-inset-shell,
-html[data-prism-wallpaper="on"] .agy-sheet,
-html[data-prism-wallpaper="on"] .agy-home,
-html[data-prism-wallpaper="on"] .browser-hole-opaque,
-html[data-prism-wallpaper="on"] main,
-html[data-prism-wallpaper="on"] [data-testid="main-content-body"],
-html[data-prism-wallpaper="on"] [data-testid="conversation-view"],
-html[data-prism-wallpaper="on"] [data-testid="overview-panel-host"],
-html[data-prism-wallpaper="on"] [data-testid="aux-pane-split"],
-html[data-prism-wallpaper="on"] [data-testid="autoscroll-viewport"],
-html[data-prism-wallpaper="on"] [data-testid="sidebar-split"],
-html[data-prism-wallpaper="on"] [data-testid="conversation-list-sidebar"],
-html[data-prism-wallpaper="on"] [data-testid="pane-titlebar"],
-html[data-prism-wallpaper="on"] [data-testid="titlebar"],
-html[data-prism-wallpaper="on"] .bg-sidebar,
-html[data-prism-wallpaper="on"] .bg-shell,
-html[data-prism-wallpaper="on"] .bg-background,
-html[data-prism-wallpaper="on"] .bg-content,
-html[data-prism-wallpaper="on"] .bg-shell-canvas {
-  background-color: transparent !important;
-  background-image: none !important;
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-}
-
-html[data-prism-wallpaper="on"] #root,
-html[data-prism-wallpaper="on"] .agy-shell {
-  position: relative !important;
-  z-index: 1 !important;
-}
-
-html[data-prism-wallpaper="on"] body[data-prism-theme] [data-testid="conversation-row-sidebar"][data-active="true"],
-html[data-prism-wallpaper="on"] body[data-prism-theme] [data-testid="conversation-row-sidebar"][data-selected="true"],
-html[data-prism-wallpaper="on"] body[data-prism-theme] [data-testid="conversation-row-sidebar"][aria-selected="true"],
-html[data-prism-wallpaper="on"] body[data-prism-theme] .agy-sidebar-row[data-active="true"],
-html[data-prism-wallpaper="on"] body[data-prism-theme] .agy-sidebar-row[data-selected="true"] {
-  background-color: color-mix(in srgb, var(--prism-surface-solid, #151d30) 56%, transparent) !important;
-  backdrop-filter: blur(8px) !important;
-}
-
-html[data-prism-wallpaper="on"] body[data-prism-theme] [data-testid="new-conversation-button"] {
-  background-color: color-mix(in srgb, var(--prism-surface-solid, #151d30) 54%, transparent) !important;
-  backdrop-filter: blur(8px) !important;
-}
-
-html[data-prism-wallpaper="on"] [data-testid="agent-input-box"] .surface-composer-card {
-  background: color-mix(in srgb, var(--prism-surface-solid, #151d30) 76%, transparent) !important;
-  backdrop-filter: blur(var(--prism-glass-blur, 14px)) !important;
-  -webkit-backdrop-filter: blur(var(--prism-glass-blur, 14px)) !important;
-}
+/* Wallpaper transparency & frosted surfaces are managed independently by
+   src/ui/wallpaper/runtime.js (#ag-prism-lite-wallpaper-style) so Custom Wallpaper Mode
+   runs cleanly atop Antigravity's native Light/Dark theme without plugin theme interference. */
 
 /* Yield right edge when Prism Dock is pinned */
 html[data-prism-dock-pinned="1"] body {

@@ -3,7 +3,11 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
-import { TelemetryAggregator } from '../src/telemetry/insights-aggregator.mjs';
+import {
+  BOOK_EQUIVALENT_TIERS,
+  TelemetryAggregator,
+  computeBookEquivalent,
+} from '../src/telemetry/insights-aggregator.mjs';
 
 test('aggregates read-only App + CLI transcripts into context, welcome slices, and insights', async () => {
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'prism-telemetry-test-'));
@@ -57,10 +61,11 @@ test('aggregates read-only App + CLI transcripts into context, welcome slices, a
 
     const report = await aggregator.refresh(appTranscript);
 
-    // Current session context & cache hit
-    assert.equal(report.currentSession.contextTokens, 100_000);
+    // Current session context (input + cache_read + output of completed reply) & cache hit
+    assert.equal(report.currentSession.contextTokens, 102_000);
     assert.equal(report.currentSession.cacheHitRate, 0.9);
     assert.equal(report.currentSession.model, 'Gemini 4 Neon (XHigh)');
+    assert.equal(report.sessionsById['conv-001'].contextTokens, 102_000);
 
     // Welcome 7d vs all range slicing
     assert.equal(report.welcome.all.sessionCount, 2);
@@ -105,4 +110,38 @@ test('aggregates read-only App + CLI transcripts into context, welcome slices, a
   } finally {
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }
+});
+
+test('computeBookEquivalent scales dynamically across tiers with a 10-unit cap and uncapped top tier', () => {
+  // <= 10 copies of 《小王子》 (25K each)
+  const tiny = computeBookEquivalent(100_000);
+  assert.equal(tiny.title, '《小王子》');
+  assert.equal(tiny.count, 4);
+  assert.equal(tiny.displayText, '≈ 4 本《小王子》');
+  assert.equal(tiny.nextTitle, '《瓦尔登湖》');
+
+  // Exactly 10.0 stays on current tier
+  const atCap = computeBookEquivalent(250_000);
+  assert.equal(atCap.title, '《小王子》');
+  assert.equal(atCap.count, 10);
+
+  // Exceeding 10 advances to 《瓦尔登湖》
+  const nextTier = computeBookEquivalent(260_000);
+  assert.equal(nextTier.title, '《瓦尔登湖》');
+  assert.equal(nextTier.count, 1.7);
+
+  // 565.5M -> 《永乐大典》 (exceeds 10 * 45M = 450M of 《二十四史》)
+  const large = computeBookEquivalent(565_500_000);
+  assert.equal(large.title, '《永乐大典》');
+  assert.equal(large.unit, '部');
+  assert.equal(large.count, 1.5);
+  assert.equal(large.displayText, '≈ 1.5 部《永乐大典》');
+
+  // Top tier (维基百科全库) remains fixed and can exceed 10
+  const huge = computeBookEquivalent(100_000_000_000);
+  assert.equal(huge.title, BOOK_EQUIVALENT_TIERS.at(-1).title);
+  assert.equal(huge.isTopTier, true);
+  assert.equal(huge.nextTitle, null);
+  assert.ok(huge.count > 10);
+  assert.equal(huge.displayText, '≈ 18.2 座维基百科全库');
 });

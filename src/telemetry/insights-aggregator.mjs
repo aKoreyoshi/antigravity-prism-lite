@@ -1,12 +1,55 @@
 import { readJsonSafe, writeJsonAtomicSync } from '../shared/state-io.mjs';
 import {
+  TRANSCRIPT_PARSER_VERSION,
   discoverTranscriptFiles,
   formatLocalDateKey,
   parseTranscriptFile,
 } from './transcript-reader.mjs';
 
 export const AUTO_COMPACT_CONTEXT_LIMIT = 512_000;
-export const WALDEN_TOKENS_PER_BOOK = 152_000; // Transparent estimate (~152K tokens per copy of Walden)
+export const WALDEN_TOKENS_PER_BOOK = 152_000; // Legacy estimate kept for backwards compatibility
+export const MAX_BOOKS_PER_TIER = 10;
+
+export const BOOK_EQUIVALENT_TIERS = Object.freeze([
+  Object.freeze({ title: '《小王子》', unit: '本', tokens: 25_000 }),
+  Object.freeze({ title: '《瓦尔登湖》', unit: '本', tokens: 152_000 }),
+  Object.freeze({ title: '《三体》全集', unit: '套', tokens: 1_200_000 }),
+  Object.freeze({ title: '《资治通鉴》', unit: '部', tokens: 4_200_000 }),
+  Object.freeze({ title: '《二十四史》', unit: '套', tokens: 45_000_000 }),
+  Object.freeze({ title: '《永乐大典》', unit: '部', tokens: 370_000_000 }),
+  Object.freeze({ title: '《四库全书》', unit: '套', tokens: 1_100_000_000 }),
+  Object.freeze({ title: '维基百科全库', unit: '座', tokens: 5_500_000_000 }),
+]);
+
+/**
+ * Dynamically maps accumulated token volume to an intuitive literary/encyclopedia milestone.
+ * Stays on the current tier while count <= 10; advances to the next tier once count > 10.
+ * The top tier ("维基百科全库") remains fixed and can exceed 10.
+ */
+export function computeBookEquivalent(totalTokens) {
+  const tokens = Math.max(0, Number(totalTokens) || 0);
+  let idx = 0;
+  let count = Math.round((tokens / BOOK_EQUIVALENT_TIERS[0].tokens) * 10) / 10;
+
+  while (idx < BOOK_EQUIVALENT_TIERS.length - 1 && count > MAX_BOOKS_PER_TIER) {
+    idx += 1;
+    count = Math.round((tokens / BOOK_EQUIVALENT_TIERS[idx].tokens) * 10) / 10;
+  }
+
+  const tier = BOOK_EQUIVALENT_TIERS[idx];
+  const nextTier = idx < BOOK_EQUIVALENT_TIERS.length - 1 ? BOOK_EQUIVALENT_TIERS[idx + 1] : null;
+  const countText = count % 1 === 0 ? String(count) : count.toFixed(1);
+
+  return {
+    title: tier.title,
+    unit: tier.unit,
+    tokensPerUnit: tier.tokens,
+    count,
+    displayText: `≈ ${countText} ${tier.unit}${tier.title}`,
+    nextTitle: nextTier ? nextTier.title : null,
+    isTopTier: !nextTier,
+  };
+}
 
 export function formatPrettyModelName(rawModel) {
   if (!rawModel || rawModel === 'unknown') return 'Unknown Model';
@@ -341,6 +384,7 @@ function aggregateSlice(sessions, { sourceFilter = 'all', daysBack = null, nowDa
     models,
     peakHours: computePeakWindow(hourMap),
     waldenBooks: Math.round((totalTokens / WALDEN_TOKENS_PER_BOOK) * 10) / 10,
+    bookEquivalent: computeBookEquivalent(totalTokens),
     localLogBytes,
     heatmap52w: buildHeatmapDays(dailyMap, nowDate, 52 * 7),
     heatmap26wAligned: buildAlignedHeatmap(fullDailyMap, nowDate, 26, cutoffKey),
@@ -367,7 +411,12 @@ export class TelemetryAggregator {
     for (const fileInfo of discovered) {
       seenPaths.add(fileInfo.filePath);
       const cached = this.index[fileInfo.filePath];
-      if (!cached || cached.mtimeMs !== fileInfo.mtimeMs || cached.size !== fileInfo.size) {
+      if (
+        !cached
+        || cached.parserVersion !== TRANSCRIPT_PARSER_VERSION
+        || cached.mtimeMs !== fileInfo.mtimeMs
+        || cached.size !== fileInfo.size
+      ) {
         try {
           this.index[fileInfo.filePath] = await parseTranscriptFile(fileInfo);
           dirty = true;
@@ -403,20 +452,31 @@ export class TelemetryAggregator {
       current = [...sessions].sort((a, b) => (b.mtimeMs || 0) - (a.mtimeMs || 0))[0];
     }
 
-    const contextTokens = current?.latestContextTokens || 0;
-    const contextPercent = Math.min(100, Math.round((contextTokens / AUTO_COMPACT_CONTEXT_LIMIT) * 1000) / 10);
+    const projectSessionCtx = (s) => {
+      const ctxTokens = s?.latestContextTokens || 0;
+      const ctxPct = Math.min(100, Math.round((ctxTokens / AUTO_COMPACT_CONTEXT_LIMIT) * 1000) / 10);
+      return {
+        sessionId: s?.sessionId || null,
+        contextTokens: ctxTokens,
+        contextLimit: AUTO_COMPACT_CONTEXT_LIMIT,
+        contextPercent: ctxPct,
+        isHighContext: ctxPct >= 75,
+        cacheHitRate: s?.latestCacheHitRate || 0,
+        model: formatPrettyModelName(s?.latestModel),
+      };
+    };
+
+    const sessionsById = {};
+    for (const s of sessions) {
+      if (s?.sessionId) {
+        sessionsById[String(s.sessionId).toLowerCase()] = projectSessionCtx(s);
+      }
+    }
 
     return {
       updatedAt: nowDate.toISOString(),
-      currentSession: {
-        sessionId: current?.sessionId || null,
-        contextTokens,
-        contextLimit: AUTO_COMPACT_CONTEXT_LIMIT,
-        contextPercent,
-        isHighContext: contextPercent >= 75,
-        cacheHitRate: current?.latestCacheHitRate || 0,
-        model: formatPrettyModelName(current?.latestModel),
-      },
+      currentSession: projectSessionCtx(current),
+      sessionsById,
       welcome: {
         all: aggregateSlice(sessions, { sourceFilter: 'all', daysBack: null, nowDate }),
         '30d': aggregateSlice(sessions, { sourceFilter: 'all', daysBack: 30, nowDate }),

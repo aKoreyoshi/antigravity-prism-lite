@@ -18,11 +18,12 @@
   const HOST_ID = 'ag-prism-lite-dock-host';
   const TRIGGER_ID = 'ag-prism-lite-dock-trigger';
   const SVG_NS = 'http://www.w3.org/2000/svg';
+  const SHOW_ACCENT_OVERRIDE_IN_DOCK = false;
 
   const TABS = [
     { id: 'themes', label: '主题' },
     { id: 'appearance', label: '外观' },
-    { id: 'wallpaper', label: '壁纸/CSS' },
+    { id: 'wallpaper', label: '壁纸' },
     { id: 'modules', label: '模块/配额' },
     { id: 'mascot', label: '桌宠' },
   ];
@@ -56,27 +57,48 @@
 
   function createPrismIcon(size = 16) {
     const svg = document.createElementNS(SVG_NS, 'svg');
-    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('viewBox', '0 0 128 128');
     svg.setAttribute('width', String(size));
     svg.setAttribute('height', String(size));
     svg.setAttribute('fill', 'none');
-    svg.setAttribute('stroke', 'currentColor');
-    svg.setAttribute('stroke-width', '1.85');
-    svg.setAttribute('stroke-linecap', 'round');
-    svg.setAttribute('stroke-linejoin', 'round');
-    const poly = document.createElementNS(SVG_NS, 'polygon');
-    poly.setAttribute('points', '12 3 21 19 3 19');
-    const line1 = document.createElementNS(SVG_NS, 'line');
-    line1.setAttribute('x1', '12');
-    line1.setAttribute('y1', '3');
-    line1.setAttribute('x2', '12');
-    line1.setAttribute('y2', '19');
-    const line2 = document.createElementNS(SVG_NS, 'line');
-    line2.setAttribute('x1', '7.5');
-    line2.setAttribute('y1', '11');
-    line2.setAttribute('x2', '16.5');
-    line2.setAttribute('y2', '11');
-    svg.append(poly, line1, line2);
+
+    const uid = `pl_${Math.random().toString(36).slice(2, 8)}`;
+    const defs = document.createElementNS(SVG_NS, 'defs');
+    const makeGrad = (id, x1, y1, x2, y2, stops) => {
+      const g = document.createElementNS(SVG_NS, 'linearGradient');
+      g.setAttribute('id', id);
+      g.setAttribute('x1', String(x1));
+      g.setAttribute('y1', String(y1));
+      g.setAttribute('x2', String(x2));
+      g.setAttribute('y2', String(y2));
+      g.setAttribute('gradientUnits', 'userSpaceOnUse');
+      for (const [offset, color] of stops) {
+        const s = document.createElementNS(SVG_NS, 'stop');
+        s.setAttribute('offset', offset);
+        s.setAttribute('stop-color', color);
+        g.appendChild(s);
+      }
+      return g;
+    };
+    defs.append(
+      makeGrad(`${uid}_l`, 20, 18, 62, 88, [['0%', '#E0F2FE'], ['45%', '#38BDF8'], ['100%', '#2DD4BF']]),
+      makeGrad(`${uid}_r`, 66, 16, 108, 90, [['0%', '#A5B4FC'], ['52%', '#818CF8'], ['100%', '#C084FC']]),
+      makeGrad(`${uid}_b`, 24, 100, 104, 108, [['0%', '#38BDF8'], ['50%', '#EC4899'], ['100%', '#FBBF24']]),
+    );
+
+    const pLeft = document.createElementNS(SVG_NS, 'path');
+    pLeft.setAttribute('d', 'M 60 14 L 18 89 C 16.6 91.5 18.4 94.5 21.2 94.5 L 55 82 C 57.5 81 59.2 78.7 59.4 76 L 62.2 16 C 62.3 13.6 61.1 12.1 60 14 Z');
+    pLeft.setAttribute('fill', `url(#${uid}_l)`);
+
+    const pRight = document.createElementNS(SVG_NS, 'path');
+    pRight.setAttribute('d', 'M 68 14 L 110 89 C 111.4 91.5 109.6 94.5 106.8 94.5 L 73 82 C 70.5 81 68.8 78.7 68.6 76 L 65.8 16 C 65.7 13.6 66.9 12.1 68 14 Z');
+    pRight.setAttribute('fill', `url(#${uid}_r)`);
+
+    const pBase = document.createElementNS(SVG_NS, 'path');
+    pBase.setAttribute('d', 'M 27 104 L 64 90 L 101 104 C 103.8 105 103.1 109.5 100.1 109.5 L 27.9 109.5 C 24.9 109.5 24.2 105 27 104 Z');
+    pBase.setAttribute('fill', `url(#${uid}_b)`);
+
+    svg.append(defs, pLeft, pRight, pBase);
     return svg;
   }
 
@@ -137,7 +159,7 @@
     :host {
       all: initial;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
-      color: var(--prism-text, #E8EEF9);
+      color: var(--prism-text, var(--foreground, #E8EEF9));
     }
     * { box-sizing: border-box; }
     .scrim {
@@ -163,12 +185,12 @@
       display: flex;
       flex-direction: column;
       border-radius: 16px;
-      background: var(--prism-popover-bg, rgba(16, 22, 36, 0.96));
-      border: 1px solid var(--prism-border, rgba(148, 163, 184, 0.24));
-      box-shadow: 0 24px 56px -12px rgba(0, 0, 0, 0.55);
+      background: var(--prism-popover-bg, var(--card, rgba(16, 22, 36, 0.96)));
+      border: 1px solid var(--prism-border, var(--border, rgba(148, 163, 184, 0.24)));
+      box-shadow: 0 24px 56px -12px rgba(0, 0, 0, 0.42);
       backdrop-filter: blur(var(--prism-glass-blur, 20px));
       -webkit-backdrop-filter: blur(var(--prism-glass-blur, 20px));
-      color: var(--prism-text, #E8EEF9);
+      color: var(--prism-text, var(--foreground, #E8EEF9));
       transform: translateX(calc(100% + 24px));
       opacity: 0;
       pointer-events: none;
@@ -549,9 +571,9 @@
     .input, .textarea {
       width: 100%;
       border-radius: 8px;
-      border: 1px solid var(--prism-border, rgba(148, 163, 184, 0.25));
-      background: var(--prism-canvas, #0B0F19);
-      color: var(--prism-text, #E8EEF9);
+      border: 1px solid var(--prism-border, var(--border, rgba(148, 163, 184, 0.25)));
+      background: var(--prism-canvas, var(--background, #0B0F19));
+      color: var(--prism-text, var(--foreground, #E8EEF9));
       padding: 7px 9px;
       font-size: 12px;
       outline: none;
@@ -567,9 +589,9 @@
     }
     .btn {
       appearance: none;
-      border: 1px solid var(--prism-border, rgba(148, 163, 184, 0.26));
-      background: var(--prism-surface-solid, #151D30);
-      color: var(--prism-text, #E8EEF9);
+      border: 1px solid var(--prism-border, var(--border, rgba(148, 163, 184, 0.26)));
+      background: var(--prism-surface-solid, var(--card, #151D30));
+      color: var(--prism-text, var(--foreground, #E8EEF9));
       border-radius: 8px;
       padding: 6px 11px;
       font-size: 12px;
@@ -650,9 +672,72 @@
   let localCustomCssDraft = null;
   let localWallpaperDraft = null;
   let domBusUnsub = null;
+  let polarityObserver = null;
   let tickTimer = 0;
   let refreshSpinUntil = 0;
   let refreshSpinTimer = 0;
+
+  function isHostNativeDark() {
+    const body = document.body;
+    const root = document.documentElement;
+    // 1. Authoritative Antigravity native theme attribute & React themeModeProvider
+    const bodyAgy = body ? body.getAttribute('data-agy-theme') : null;
+    if (bodyAgy === 'light') return false;
+    if (bodyAgy === 'dark') return true;
+    const rootAgy = root ? root.getAttribute('data-agy-theme') : null;
+    if (rootAgy === 'light') return false;
+    if (rootAgy === 'dark') return true;
+    try {
+      const ref = window.__prismThemeModeProviderRef;
+      const tmp = ref && typeof ref.deref === 'function' ? ref.deref() : ref;
+      if (tmp && typeof tmp.getState === 'function') {
+        const st = tmp.getState();
+        if (st === 2) return false;
+        if (st === 3) return true;
+      }
+    } catch {}
+    // 2. Primary Tailwind/host dark class (never let stale theme-dark override light)
+    if (body && body.classList.contains('dark')) return true;
+    if (body && body.classList.contains('light')) return false;
+    if (document.querySelector('#root .dark')) return true;
+    if (root && root.style.colorScheme === 'light') return false;
+    if (root && root.style.colorScheme === 'dark') return true;
+    try {
+      return Boolean(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    } catch {
+      return true;
+    }
+  }
+
+  function syncDockPalette() {
+    if (!hostEl) return;
+    const activeId = state?.settings?.activeThemeId || 'obsidian-night';
+    const hasPluginTheme = activeId !== 'official-default' && Boolean(document.documentElement.getAttribute('data-prism-theme'));
+    const vars = [
+      '--prism-popover-bg', '--prism-subcard', '--prism-canvas', '--prism-surface-solid',
+      '--prism-text', '--prism-muted', '--prism-border', '--prism-track',
+      '--prism-accent', '--prism-accent-fg', '--prism-accent-soft', '--prism-accent-border',
+      '--prism-accent-grad',
+    ];
+    if (hasPluginTheme) {
+      vars.forEach((v) => hostEl.style.removeProperty(v));
+      return;
+    }
+    const isDark = isHostNativeDark();
+    hostEl.style.setProperty('--prism-popover-bg', isDark ? 'rgba(16, 22, 36, 0.96)' : 'rgba(255, 255, 255, 0.96)');
+    hostEl.style.setProperty('--prism-subcard', isDark ? 'rgba(255, 255, 255, 0.05)' : 'rgba(15, 23, 42, 0.04)');
+    hostEl.style.setProperty('--prism-canvas', isDark ? '#0B0F19' : '#F8FAFC');
+    hostEl.style.setProperty('--prism-surface-solid', isDark ? '#151D30' : '#FFFFFF');
+    hostEl.style.setProperty('--prism-text', isDark ? '#E8EEF9' : '#0F172A');
+    hostEl.style.setProperty('--prism-muted', isDark ? '#94A3B8' : '#475569');
+    hostEl.style.setProperty('--prism-border', isDark ? 'rgba(148, 163, 184, 0.24)' : 'rgba(15, 23, 42, 0.14)');
+    hostEl.style.setProperty('--prism-track', isDark ? 'rgba(148, 163, 184, 0.22)' : 'rgba(15, 23, 42, 0.12)');
+    hostEl.style.setProperty('--prism-accent', isDark ? '#60A5FA' : '#2563EB');
+    hostEl.style.setProperty('--prism-accent-fg', '#FFFFFF');
+    hostEl.style.setProperty('--prism-accent-soft', isDark ? 'rgba(96, 165, 250, 0.16)' : 'rgba(37, 99, 235, 0.12)');
+    hostEl.style.setProperty('--prism-accent-border', isDark ? 'rgba(96, 165, 250, 0.36)' : 'rgba(37, 99, 235, 0.32)');
+    hostEl.style.setProperty('--prism-accent-grad', isDark ? 'linear-gradient(90deg, #60A5FA, #818CF8)' : 'linear-gradient(90deg, #2563EB, #6366F1)');
+  }
 
   function applyPinnedHostAttr() {
     const pinned = Boolean(isOpen && state?.settings?.dockPinned);
@@ -756,12 +841,31 @@
   function renderThemesTab(container) {
     const themes = (Array.isArray(state?.themes) ? state.themes : []).filter((t) => t.id !== 'official-default');
     const activeId = state?.settings?.activeThemeId || 'obsidian-night';
+    const wpEnabled = Boolean(state?.settings?.channels?.wallpaper && state?.settings?.wallpaper?.sourcePath);
+
+    if (wpEnabled) {
+      container.appendChild(
+        el(
+          'div',
+          { className: 'card' },
+          el(
+            'div',
+            { className: 'row-col' },
+            el('strong', { text: '当前为自定义壁纸模式（与精选主题二选一）' }),
+            el('span', {
+              className: 'row-sub',
+              text: '4 套精选主题已自动停用，客户端原生亮/暗主题可自由切换。点击下方任意主题将自动关闭壁纸并启用该主题。',
+            }),
+          ),
+        ),
+      );
+    }
 
     if (themes.length > 0) {
       container.appendChild(el('div', { className: 'section-title', text: '精选主题（从上至下 · 2 暗 2 亮）' }));
       const grid = el('div', { className: 'theme-grid' });
       for (const theme of themes) {
-        const isActive = theme.id === activeId;
+        const isActive = !wpEnabled && theme.id === activeId;
         const preview = Array.isArray(theme.preview) && theme.preview.length === 3
           ? theme.preview
           : ['#111827', '#1F2937', '#60A5FA'];
@@ -822,8 +926,8 @@
           ),
           el('button', {
             type: 'button',
-            className: `btn${activeId === 'official-default' ? ' btn-primary' : ''}`,
-            text: activeId === 'official-default' ? '已还原' : '恢复默认',
+            className: `btn${!wpEnabled && activeId === 'official-default' ? ' btn-primary' : ''}`,
+            text: !wpEnabled && activeId === 'official-default' ? '已还原' : '恢复默认',
             onClick: (ev) => {
               recordThemeRippleOrigin(ev);
               sendAction({ type: 'set_theme', themeId: 'official-default' });
@@ -914,29 +1018,31 @@
     );
     card.appendChild(fontInput);
 
-    // Accent override swatches
-    const swatches = el('div', { className: 'swatches' });
-    for (const item of ACCENT_CHOICES) {
-      const active = (app.accentOverride || '') === item.value;
-      const btn = el('button', {
-        type: 'button',
-        title: item.label,
-        className: `swatch${active ? ' active' : ''}`,
-        style: item.value ? { background: item.value } : {},
-        text: item.value ? '' : '自',
-        onClick: () => sendAction({ type: 'set_appearance', patch: { accentOverride: item.value } }),
-      });
-      swatches.appendChild(btn);
+    // Accent override swatches (code preserved, hidden in Dock UI by default)
+    if (SHOW_ACCENT_OVERRIDE_IN_DOCK) {
+      const swatches = el('div', { className: 'swatches' });
+      for (const item of ACCENT_CHOICES) {
+        const active = (app.accentOverride || '') === item.value;
+        const btn = el('button', {
+          type: 'button',
+          title: item.label,
+          className: `swatch${active ? ' active' : ''}`,
+          style: item.value ? { background: item.value } : {},
+          text: item.value ? '' : '自',
+          onClick: () => sendAction({ type: 'set_appearance', patch: { accentOverride: item.value } }),
+        });
+        swatches.appendChild(btn);
+      }
+      card.appendChild(
+        el(
+          'div',
+          { className: 'row-col' },
+          el('span', { text: '强调色覆盖' }),
+          el('span', { className: 'row-sub', text: '保留当前主题底色，单独替换全局按钮、侧栏选中态、胶囊与热力图主色' }),
+          swatches,
+        ),
+      );
     }
-    card.appendChild(
-      el(
-        'div',
-        { className: 'row-col' },
-        el('span', { text: '强调色覆盖' }),
-        el('span', { className: 'row-sub', text: '保留当前主题底色，单独替换全局按钮、侧栏选中态、胶囊与热力图主色' }),
-        swatches,
-      ),
-    );
 
     // Performance tier
     const segPerf = el('div', { className: 'seg' });
@@ -974,8 +1080,11 @@
         el(
           'div',
           { className: 'row-col' },
-          el('strong', { text: '本地静态 / 视频壁纸' }),
-          el('span', { className: 'row-sub', text: '支持 JPG/PNG/WebP/GIF/AVIF/MP4/WebM，严格只读单文件' }),
+          el('strong', { text: '本地自定义壁纸（独立模式）' }),
+          el('span', {
+            className: 'row-sub',
+            text: '与精选主题二选一：开启壁纸自动停用 4 套插件主题，保留客户端原生亮/暗模式自由切换',
+          }),
         ),
         makeToggle(wpEnabled, (next) => sendAction({ type: 'set_channel', channel: 'wallpaper', enabled: next })),
       ),
@@ -984,7 +1093,7 @@
     const pathInput = el('input', {
       type: 'text',
       className: 'input',
-      placeholder: '粘贴本地图片或 MP4/WebM 文件完整路径...',
+      placeholder: '粘贴本地图片完整路径（JPG / PNG / WebP / GIF / AVIF）...',
       value: localWallpaperDraft,
       onInput: (e) => { localWallpaperDraft = e.target.value; },
     });
@@ -1024,19 +1133,144 @@
       wpCard.appendChild(el('div', { className: 'status-note', text: `已加载: ${wpStatus.fileName} (${wpStatus.mediaType})` }));
     }
 
-    const scrimVal = Math.round((Number(wp.scrimOpacity ?? 0)) * 100);
-    const scrimReadout = el('span', { text: `${scrimVal}%` });
-    wpCard.appendChild(el('div', { className: 'row' }, el('span', { text: '对话遮罩透明度（0% 为完全无遮挡）' }), scrimReadout));
-    wpCard.appendChild(el('input', {
-      type: 'range',
-      min: '0',
-      max: '95',
-      step: '5',
-      value: String(scrimVal),
-      className: 'slider',
-      onInput: (e) => { scrimReadout.textContent = `${e.target.value}%`; },
-      onChange: (e) => sendAction({ type: 'set_wallpaper', patch: { scrimOpacity: Number(e.target.value) / 100 } }),
-    }));
+    const maskMode = wp.maskMode === 'uniform' ? 'uniform' : 'fade';
+    const nativeDark = isHostNativeDark();
+    const segNative = el('div', { className: 'seg' });
+    for (const [id, label] of [['light', '原生浅色'], ['dark', '原生深色']]) {
+      const isActive = (id === 'dark' && nativeDark) || (id === 'light' && !nativeDark);
+      segNative.appendChild(el('button', {
+        type: 'button',
+        className: `seg-btn${isActive ? ' active' : ''}`,
+        text: label,
+        onClick: () => {
+          sendAction({ type: 'set_native_theme_mode', mode: id });
+          window.setTimeout(() => {
+            syncDockPalette();
+            if (isOpen) renderBody();
+          }, 160);
+        },
+      }));
+    }
+    wpCard.appendChild(
+      el(
+        'div',
+        { className: 'field-group' },
+        el('div', { className: 'row' }, el('span', { text: '客户端原生亮/暗模式' }), segNative),
+        el('span', { className: 'row-sub', text: '深色背景图建议切「原生深色」（浅色文字），亮色背景图切「原生浅色」' }),
+      ),
+    );
+
+    const segMask = el('div', { className: 'seg' });
+    for (const [id, label] of [['fade', '底部渐隐'], ['uniform', '均匀遮罩']]) {
+      segMask.appendChild(el('button', {
+        type: 'button',
+        className: `seg-btn${maskMode === id ? ' active' : ''}`,
+        text: label,
+        onClick: () => sendAction({ type: 'set_wallpaper', patch: { maskMode: id } }),
+      }));
+    }
+    wpCard.appendChild(
+      el(
+        'div',
+        { className: 'field-group' },
+        el('div', { className: 'row' }, el('span', { text: '融合方式' }), segMask),
+        el('span', {
+          className: 'row-sub',
+          text: maskMode === 'fade'
+            ? '顶部原图通透呈现，向下非线性羽化融入客户端原生亮/暗底色，不遮挡底部输入区'
+            : '整张画面叠一层均匀半透明遮罩，适合铺满全窗时统一压暗背景',
+        }),
+      ),
+    );
+
+    const wpScope = wp.scope === 'home' || wp.scope === 'main' ? wp.scope : 'full';
+    const segScope = el('div', { className: 'seg' });
+    for (const [id, label] of [['full', '全窗口'], ['home', '仅首页'], ['main', '仅右侧区']]) {
+      segScope.appendChild(el('button', {
+        type: 'button',
+        className: `seg-btn${wpScope === id ? ' active' : ''}`,
+        text: label,
+        onClick: () => sendAction({ type: 'set_wallpaper', patch: { scope: id } }),
+      }));
+    }
+    wpCard.appendChild(
+      el(
+        'div',
+        { className: 'field-group' },
+        el('div', { className: 'row' }, el('span', { text: '显示范围' }), segScope),
+        el('span', {
+          className: 'row-sub',
+          text: wpScope === 'full'
+            ? '全窗铺满 + 左侧栏横向非线性渐隐磨砂 + 底部纵向渐隐，兼顾沉浸感与文字清晰度'
+            : wpScope === 'home'
+              ? '仅在新对话首页全窗展示（含左侧与底部双向渐隐），进入对话后平滑淡出'
+              : '仅铺满右侧主画布与右侧顶栏，左侧会话栏保持 100% 原生纯底',
+        }),
+      ),
+    );
+
+    const wpPos = wp.position === 'top' || wp.position === 'bottom' ? wp.position : 'center';
+    const segPos = el('div', { className: 'seg' });
+    for (const [id, label] of [['top', '顶部'], ['center', '居中'], ['bottom', '底部']]) {
+      segPos.appendChild(el('button', {
+        type: 'button',
+        className: `seg-btn${wpPos === id ? ' active' : ''}`,
+        text: label,
+        onClick: () => sendAction({ type: 'set_wallpaper', patch: { position: id } }),
+      }));
+    }
+    wpCard.appendChild(
+      el(
+        'div',
+        { className: 'field-group' },
+        el('div', { className: 'row' }, el('span', { text: '构图锚点' }), segPos),
+        el('span', { className: 'row-sub', text: '壁纸自动自适应铺满窗口；人物立绘推荐选「顶部」搭配底部渐隐' }),
+      ),
+    );
+
+    if (maskMode === 'fade') {
+      const fadeReachVal = Math.round(Number(wp.fadeReach ?? 85));
+      const fadeReachReadout = el('span', { text: `${fadeReachVal}%` });
+      wpCard.appendChild(el('div', { className: 'row' }, el('span', { text: '渐隐覆盖高度（默认 85%）' }), fadeReachReadout));
+      wpCard.appendChild(el('input', {
+        type: 'range',
+        min: '45',
+        max: '100',
+        step: '5',
+        value: String(fadeReachVal),
+        className: 'slider',
+        onInput: (e) => { fadeReachReadout.textContent = `${e.target.value}%`; },
+        onChange: (e) => sendAction({ type: 'set_wallpaper', patch: { fadeReach: Number(e.target.value) } }),
+      }));
+
+      const mediaOpVal = Math.round((Number(wp.mediaOpacity ?? 1)) * 100);
+      const mediaOpReadout = el('span', { text: `${mediaOpVal}%` });
+      wpCard.appendChild(el('div', { className: 'row' }, el('span', { text: '壁纸可见强度' }), mediaOpReadout));
+      wpCard.appendChild(el('input', {
+        type: 'range',
+        min: '20',
+        max: '100',
+        step: '5',
+        value: String(mediaOpVal),
+        className: 'slider',
+        onInput: (e) => { mediaOpReadout.textContent = `${e.target.value}%`; },
+        onChange: (e) => sendAction({ type: 'set_wallpaper', patch: { mediaOpacity: Number(e.target.value) / 100 } }),
+      }));
+    } else {
+      const scrimVal = Math.round((Number(wp.scrimOpacity ?? 0)) * 100);
+      const scrimReadout = el('span', { text: `${scrimVal}%` });
+      wpCard.appendChild(el('div', { className: 'row' }, el('span', { text: '对话遮罩透明度（0% 为完全无遮挡）' }), scrimReadout));
+      wpCard.appendChild(el('input', {
+        type: 'range',
+        min: '0',
+        max: '95',
+        step: '5',
+        value: String(scrimVal),
+        className: 'slider',
+        onInput: (e) => { scrimReadout.textContent = `${e.target.value}%`; },
+        onChange: (e) => sendAction({ type: 'set_wallpaper', patch: { scrimOpacity: Number(e.target.value) / 100 } }),
+      }));
+    }
 
     const wpBlur = Number(wp.blurPx || 0);
     const wpBlurReadout = el('span', { text: `${wpBlur}px` });
@@ -1055,9 +1289,12 @@
     wpCard.appendChild(
       el(
         'div',
-        { className: 'row' },
-        el('span', { text: '窗口失焦/后台自动暂停视频' }),
-        makeToggle(wp.pauseWhenHidden !== false, (next) => sendAction({ type: 'set_wallpaper', patch: { pauseWhenHidden: next } })),
+        { className: 'field-group' },
+        el('strong', { text: '视频壁纸（暂未实现）' }),
+        el('span', {
+          className: 'row-sub',
+          text: '动态视频壁纸功能当前尚未实现，等待后续版本开发；目前支持 JPG / PNG / WebP / GIF / AVIF 静态图片壁纸。',
+        }),
       ),
     );
     container.appendChild(wpCard);
@@ -1155,7 +1392,7 @@
         onClick: () => sendAction({ type: 'set_quota_engine', engine: 'renderer-proxy' }),
       },
       el('strong', { text: 'Obsidian 同款 · Renderer-Proxy（免 CLI）' }),
-      el('span', { className: 'row-sub', text: '在当前宿主页面内只读调用 getUserStatus，毫秒级响应，无需安装 agy.exe' }),
+      el('span', { className: 'row-sub', text: '直接从当前客户端获取状态，毫秒级响应，无需安装 agy.exe' }),
     );
     const engCli = el(
       'button',
@@ -1210,7 +1447,7 @@
       ['focusGuard', '流式输出防抢焦点', '回复生成时阻止焦点异常跳离输入区域'],
       ['sidebarReorder', '侧栏会话无损拖拽排序', '0 React DOM 移动，纯本地记住你的会话排布'],
       ['welcomeCard', '空态首页数据看板', '新建空白对话时居中展示统计与 26 周热力图'],
-      ['ambient', '空态 0/1 扩散波纹背景', '仅新对话首屏出现的轻量波纹字阵，静止 0 耗电'],
+      ['ambient', '光标棱镜背景效果', '仅新对话首屏出现的轻量交互波纹，静止 0 耗电'],
     ];
 
     for (const [key, title, desc] of items) {
@@ -1407,16 +1644,25 @@
       'div',
       { className: 'footer' },
       el('span', { text: '快捷键 Alt+Shift+P' }),
-      el('span', { text: typeof window.__prismLiteBridge === 'function' ? 'Sidecar 已连接 · 本地只读' : '等待 Sidecar 连接…' }),
+      el('span', { text: typeof window.__prismLiteBridge === 'function' ? 'Sidecar 已连接' : '等待 Sidecar 连接…' }),
     );
 
     drawerEl = el('aside', { className: 'drawer', role: 'dialog', 'aria-label': 'Prism Dock' }, header, tabsEl, bodyEl, footer);
     shadow.append(style, scrimEl, drawerEl);
 
+    if (!document.getElementById('ag-prism-lite-dock-layout-style')) {
+      const dockLayoutStyle = document.createElement('style');
+      dockLayoutStyle.id = 'ag-prism-lite-dock-layout-style';
+      dockLayoutStyle.setAttribute('data-prism-managed', 'true');
+      dockLayoutStyle.textContent = 'html[data-prism-dock-pinned="1"] body { padding-right: var(--prism-dock-width, 408px) !important; box-sizing: border-box !important; transition: padding-right 180ms cubic-bezier(0.22, 1, 0.36, 1) !important; }';
+      (document.head || document.documentElement).appendChild(dockLayoutStyle);
+    }
+
     ensureTriggerButton();
     if (state?.settings?.dockTab && TABS.some((t) => t.id === state.settings.dockTab)) {
       activeTab = state.settings.dockTab;
     }
+    syncDockPalette();
     syncDrawerChrome();
     renderTabs();
     renderBody();
@@ -1447,6 +1693,7 @@
       localCustomCssDraft = next?.customCss || '';
     }
     ensureTriggerButton();
+    syncDockPalette();
     syncDrawerChrome();
     if (isOpen) {
       renderTabs();
@@ -1472,6 +1719,16 @@
     domBusUnsub = window.__prismDomBus.subscribe('dock-trigger', ensureTriggerButton, { throttleMs: 320 });
   }
 
+  if (typeof MutationObserver === 'function') {
+    polarityObserver = new MutationObserver(() => {
+      syncDockPalette();
+      if (isOpen && activeTab === 'wallpaper') renderBody();
+    });
+    const polOpts = { attributes: true, attributeFilter: ['class', 'data-agy-theme', 'style', 'data-prism-theme'] };
+    polarityObserver.observe(document.documentElement, polOpts);
+    if (document.body) polarityObserver.observe(document.body, polOpts);
+  }
+
   tickTimer = window.setInterval(() => {
     if (isOpen && activeTab === 'modules' && bodyEl) {
       const nowMs = Date.now();
@@ -1495,9 +1752,11 @@
         window.removeEventListener('focus', onWindowReturnSync);
         document.removeEventListener('visibilitychange', onWindowReturnSync);
         if (domBusUnsub) domBusUnsub();
+        if (polarityObserver) polarityObserver.disconnect();
         if (tickTimer) clearInterval(tickTimer);
         if (refreshSpinTimer) clearTimeout(refreshSpinTimer);
         document.documentElement.removeAttribute('data-prism-dock-pinned');
+        document.getElementById('ag-prism-lite-dock-layout-style')?.remove();
         triggerBtn?.remove();
         hostEl?.remove();
       } catch {

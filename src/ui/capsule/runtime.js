@@ -12,8 +12,7 @@
  * - Zero outbound network calls; communicates strictly through __prismLiteBridge
  */
 (function initPrismLiteCapsule() {
-  const RUNTIME_VERSION = '2.5.0';
-  if (window.__prismLiteCapsuleInitialized && window.__prismLiteCapsuleVersion === RUNTIME_VERSION) return;
+  const RUNTIME_VERSION = '2.6.0';
   if (typeof window.__prismLiteDisposeCapsule === 'function') {
     window.__prismLiteDisposeCapsule();
   }
@@ -32,6 +31,7 @@
   let inlineTier = 'full';     // 'full' | 'compact' | 'micro'
   let timerHandle = null;
   let observer = null;
+  let polarityObserver = null;
   let resizeObserver = null;
   let observedToolbar = null;
   let mountDebounce = null;
@@ -220,7 +220,10 @@
         model: '新对话就绪',
       };
     }
-    const cs = state?.telemetry?.currentSession || {};
+    const pathMatch = String(window.location?.pathname || '').match(/\/c\/([0-9a-f-]{6,})/i);
+    const activeConvId = pathMatch ? pathMatch[1].toLowerCase() : '';
+    const byId = state?.telemetry?.sessionsById;
+    const cs = (activeConvId && byId && byId[activeConvId]) || state?.telemetry?.currentSession || {};
     return {
       isEmptyChat: false,
       contextTokens: cs.contextTokens || 0,
@@ -585,8 +588,37 @@
   const popover = el('div', 'popover');
   popShadow.appendChild(popover);
 
+  function isHostNativeDark() {
+    const body = document.body;
+    const root = document.documentElement;
+    const bodyAgy = body ? body.getAttribute('data-agy-theme') : null;
+    if (bodyAgy === 'light') return false;
+    if (bodyAgy === 'dark') return true;
+    const rootAgy = root ? root.getAttribute('data-agy-theme') : null;
+    if (rootAgy === 'light') return false;
+    if (rootAgy === 'dark') return true;
+    try {
+      const ref = window.__prismThemeModeProviderRef;
+      const tmp = ref && typeof ref.deref === 'function' ? ref.deref() : ref;
+      if (tmp && typeof tmp.getState === 'function') {
+        const st = tmp.getState();
+        if (st === 2) return false;
+        if (st === 3) return true;
+      }
+    } catch {}
+    if (body && body.classList.contains('dark')) return true;
+    if (body && body.classList.contains('light')) return false;
+    if (document.querySelector('#root .dark')) return true;
+    if (root && root.style.colorScheme === 'light') return false;
+    if (root && root.style.colorScheme === 'dark') return true;
+    try {
+      return Boolean(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    } catch {
+      return true;
+    }
+  }
+
   function applyPaletteToTarget(targetEl, theme) {
-    const vars = ['--bg', '--pop', '--sub', '--text', '--muted', '--border', '--accent', '--accent-end', '--accent-soft', '--accent-border', '--track'];
     const override = latestState?.settings?.appearance?.accentOverride;
     const hasOverride = typeof override === 'string' && /^#[0-9a-fA-F]{6}$/.test(override);
     if (theme && theme.tokens) {
@@ -604,7 +636,20 @@
       targetEl.style.setProperty('--accent-border', hasOverride ? `color-mix(in srgb, ${override} 35%, transparent)` : theme.tokens.accentBorder);
       targetEl.style.setProperty('--track', theme.tokens.track);
     } else {
-      vars.forEach((v) => targetEl.style.removeProperty(v));
+      const isDark = isHostNativeDark();
+      const effAccent = hasOverride ? override : (isDark ? '#60A5FA' : '#2563EB');
+      const effAccentEnd = hasOverride ? override : (isDark ? '#818CF8' : '#6366F1');
+      targetEl.style.setProperty('--bg', isDark ? 'rgba(18, 24, 38, 0.86)' : 'rgba(255, 255, 255, 0.86)');
+      targetEl.style.setProperty('--pop', isDark ? 'rgba(16, 22, 36, 0.96)' : 'rgba(255, 255, 255, 0.96)');
+      targetEl.style.setProperty('--sub', isDark ? 'rgba(255, 255, 255, 0.06)' : 'rgba(15, 23, 42, 0.05)');
+      targetEl.style.setProperty('--text', isDark ? '#E8EEF9' : '#0F172A');
+      targetEl.style.setProperty('--muted', isDark ? '#94A3B8' : '#475569');
+      targetEl.style.setProperty('--border', isDark ? 'rgba(148, 163, 184, 0.24)' : 'rgba(15, 23, 42, 0.14)');
+      targetEl.style.setProperty('--accent', effAccent);
+      targetEl.style.setProperty('--accent-end', effAccentEnd);
+      targetEl.style.setProperty('--accent-soft', isDark ? 'rgba(96, 165, 250, 0.16)' : 'rgba(37, 99, 235, 0.12)');
+      targetEl.style.setProperty('--accent-border', isDark ? 'rgba(96, 165, 250, 0.36)' : 'rgba(37, 99, 235, 0.32)');
+      targetEl.style.setProperty('--track', isDark ? 'rgba(148, 163, 184, 0.22)' : 'rgba(15, 23, 42, 0.12)');
     }
   }
 
@@ -954,7 +999,7 @@
 
     const cMeta = el('div', 'row muted');
     cMeta.append(
-      el('span', '', cs.isEmptyChat ? '空白新对话 · 准备就绪' : `缓存命中 ${Math.round((cs.cacheHitRate || 0) * 100)}% · 只读日志`),
+      el('span', '', cs.isEmptyChat ? '空白新对话 · 准备就绪' : `缓存命中 ${Math.round((cs.cacheHitRate || 0) * 100)}%`),
       el('span', '', cs.model || '—'),
     );
     ctxSec.append(cHead, cTrack, cMeta);
@@ -973,7 +1018,7 @@
 
     const ambientOn = state.settings?.cursorAmbient !== false;
     const aRow = el('div', 'row');
-    aRow.append(el('span', 'muted', '光标 0/1 棱镜背景'));
+    aRow.append(el('span', 'muted', '光标棱镜背景效果'));
     const aBtn = el('button', 'toggle-btn', ambientOn ? '已开启' : '已关闭');
     aBtn.type = 'button';
     aBtn.addEventListener('click', () => emitAction({ type: 'set_cursor_ambient', enabled: !ambientOn }));
@@ -1046,6 +1091,17 @@
 
   observer = new MutationObserver(scheduleMountCheck);
   observer.observe(document.documentElement, { childList: true, subtree: true });
+  polarityObserver = new MutationObserver(() => {
+    const activeTheme = getActiveTheme(latestState);
+    if (!activeTheme || !activeTheme.tokens) {
+      applyPaletteToTarget(inlineWidget.pill, null);
+      applyPaletteToTarget(fallbackWidget.pill, null);
+      applyPaletteToTarget(popover, null);
+    }
+  });
+  const polOpts = { attributes: true, attributeFilter: ['class', 'data-agy-theme', 'style'] };
+  polarityObserver.observe(document.documentElement, polOpts);
+  if (document.body) polarityObserver.observe(document.body, polOpts);
   document.addEventListener('pointerdown', onDocPointerDown, true);
   document.addEventListener('keydown', onKeyDown, true);
   window.addEventListener('resize', onWindowResize);
@@ -1081,6 +1137,7 @@
     if (mountDebounce) clearTimeout(mountDebounce);
     if (refreshSpinTimer) clearTimeout(refreshSpinTimer);
     if (observer) observer.disconnect();
+    if (polarityObserver) polarityObserver.disconnect();
     if (resizeObserver) resizeObserver.disconnect();
     document.removeEventListener('pointerdown', onDocPointerDown, true);
     document.removeEventListener('keydown', onKeyDown, true);

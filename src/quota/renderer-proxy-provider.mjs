@@ -94,7 +94,7 @@ function collectLiveFiveHourPools(configs) {
     const label = String(cfg?.label || cfg?.modelId || cfg?.modelOrAlias?.model || 'Gemini Models');
     const gId = normalizeGroupId(label);
     const gName = gId === 'gemini' ? 'Gemini Models' : gId === 'third_party' ? 'Claude and GPT models' : label;
-    const { resetTime, timerState } = normalizeResetTime(parseProtoTimestamp(qi?.resetTime ?? qi?.reset_time));
+    const { resetTime, timerState } = normalizeResetTime(parseProtoTimestamp(qi?.resetTime ?? qi?.reset_time), frac);
 
     const existing = liveByGroup.get(gId);
     if (!existing || frac < existing.remainingFraction) {
@@ -142,16 +142,19 @@ export function normalizeRendererQuotaPayload(raw, now = new Date()) {
         if (frac === null) continue;
         const bTitle = String(b.displayName || b.name || '');
         const win = normalizeWindowKey(b.window, b.bucketId || b.id, bTitle);
-        let { resetTime, timerState } = normalizeResetTime(parseProtoTimestamp(b.resetTime ?? b.reset_time));
+        let { resetTime, timerState } = normalizeResetTime(parseProtoTimestamp(b.resetTime ?? b.reset_time), frac);
 
         // Overlay live 5h rolling fraction from getUserStatus when quotaSummary came from older Redux cache
         const livePool = win === '5h' ? liveFiveHour.get(gId) : null;
         if (livePool && !summaryIsLiveFetch) {
           frac = livePool.remainingFraction;
-          if (livePool.resetTime) {
-            resetTime = livePool.resetTime;
-            timerState = livePool.timerState;
-          }
+          const liveNorm = normalizeResetTime(livePool.resetTime, frac);
+          resetTime = liveNorm.resetTime;
+          timerState = liveNorm.timerState;
+        } else {
+          const finalNorm = normalizeResetTime(resetTime, frac);
+          resetTime = finalNorm.resetTime;
+          timerState = finalNorm.timerState;
         }
 
         buckets.push({
@@ -337,7 +340,7 @@ export function buildRendererQuotaProbeExpression({ forceRefresh = false } = {})
       }
 
       if (!ls) {
-        return safeJson({ ok: false, code: 'host_ls_unavailable', message: '未检测到宿主只读状态接口' });
+        return safeJson({ ok: false, code: 'host_ls_unavailable', message: '未检测到宿主状态接口' });
       }
 
       const wantForce = ${forceFlag};
@@ -439,7 +442,7 @@ export class RendererProxyQuotaProvider extends QuotaProvider {
           ...createDegradedQuotaSnapshot(
             'error',
             res?.code || 'renderer_proxy_error',
-            res?.message || '宿主只读配额接口暂不可用，可在 Dock 中切换为官方 agy CLI 引擎',
+            res?.message || '宿主配额接口暂不可用，可在 Dock 中切换为官方 agy CLI 引擎',
             previousSnapshot,
           ),
           source: 'renderer-proxy',
@@ -451,7 +454,7 @@ export class RendererProxyQuotaProvider extends QuotaProvider {
         ...createDegradedQuotaSnapshot(
           'error',
           'renderer_proxy_exception',
-          err?.message || '宿主只读配额查询失败',
+          err?.message || '宿主配额查询失败',
           previousSnapshot,
         ),
         source: 'renderer-proxy',

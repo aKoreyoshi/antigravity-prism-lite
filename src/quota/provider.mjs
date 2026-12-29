@@ -5,7 +5,12 @@
 
 export const EPOCH_SENTINEL_MS = 86_400_000; // <= 1970-01-02 treated as inactive/unstarted window
 
-export function normalizeResetTime(rawResetTime) {
+export function normalizeResetTime(rawResetTime, remainingFraction = null) {
+  // Full / unconsumed buckets (100% remaining) have not started a new active countdown window
+  // even when the server returns a prospective rolling reset timestamp.
+  if (typeof remainingFraction === 'number' && Number.isFinite(remainingFraction) && remainingFraction >= 0.9999) {
+    return { resetTime: null, timerState: 'idle' };
+  }
   if (typeof rawResetTime !== 'string' || !rawResetTime.trim()) {
     return { resetTime: null, timerState: 'idle' };
   }
@@ -37,7 +42,7 @@ export function normalizeAgyUsagePayload(payload, now = new Date()) {
       const fraction = typeof bucket.remaining_fraction === 'number'
         ? Math.min(1, Math.max(0, bucket.remaining_fraction))
         : 1;
-      const { resetTime, timerState } = normalizeResetTime(bucket.reset_time);
+      const { resetTime, timerState } = normalizeResetTime(bucket.reset_time, fraction);
 
       return {
         id: String(bucket.id || `${normalizeGroupId(group.name)}-${bucket.window || 'unknown'}`),

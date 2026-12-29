@@ -1,12 +1,15 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
+  DEFAULT_DARK_THEME_ID,
+  DEFAULT_LIGHT_THEME_ID,
   FEATURED_THEME_IDS,
   OFFICIAL_DEFAULT_THEME,
   compileThemeCss,
   getThemeById,
   loadFeaturedThemes,
   loadThemes,
+  resolveThemeForHostPolarity,
   sanitizeCustomCss,
   validateThemeDefinition,
 } from '../src/theme-engine/loader.mjs';
@@ -81,4 +84,22 @@ test('rejects unsafe CSS injection values in theme tokens', () => {
   tampered.tokens.canvas = '#000; } body { display: none; }';
 
   assert.throws(() => validateThemeDefinition(tampered), /invalid token/);
+});
+
+test('resolveThemeForHostPolarity maps native Light->daylight-crystal and Dark->obsidian-night in plugin theme mode only', () => {
+  // Dark plugin theme + user switches native Appearance to Light -> daylight-crystal
+  assert.equal(resolveThemeForHostPolarity('light', 'obsidian-night', false), DEFAULT_LIGHT_THEME_ID);
+  assert.equal(resolveThemeForHostPolarity('light', 'ceramic-deep-night', false), DEFAULT_LIGHT_THEME_ID);
+
+  // Light plugin theme + user switches native Appearance to Dark -> obsidian-night
+  assert.equal(resolveThemeForHostPolarity('dark', 'daylight-crystal', false), DEFAULT_DARK_THEME_ID);
+  assert.equal(resolveThemeForHostPolarity('dark', 'ceramic-lilac-mint', false), DEFAULT_DARK_THEME_ID);
+
+  // Already matching polarity -> keep current curated theme untouched
+  assert.equal(resolveThemeForHostPolarity('light', 'ceramic-lilac-mint', false), null);
+  assert.equal(resolveThemeForHostPolarity('dark', 'ceramic-deep-night', false), null);
+
+  // Wallpaper mode or official-default -> never interfere with native Appearance
+  assert.equal(resolveThemeForHostPolarity('light', 'obsidian-night', true), null);
+  assert.equal(resolveThemeForHostPolarity('dark', 'official-default', false), null);
 });

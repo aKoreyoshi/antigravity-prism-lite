@@ -20,6 +20,7 @@ import {
   compileThemeCss,
   getThemeById,
   loadFeaturedThemes,
+  resolveThemeForHostPolarity,
   sanitizeCustomCss,
 } from '../../src/theme-engine/loader.mjs';
 import { LocalWallpaperAssetServer } from '../../src/wallpaper/asset-server.mjs';
@@ -37,8 +38,8 @@ function openNativeMediaFileDialog() {
     const psScript = [
       'Add-Type -AssemblyName System.Windows.Forms;',
       '$dlg = New-Object System.Windows.Forms.OpenFileDialog;',
-      '$dlg.Title = "选择 Prism Lite 本地壁纸（图片或视频）";',
-      '$dlg.Filter = "媒体文件 (*.jpg;*.jpeg;*.png;*.webp;*.gif;*.avif;*.mp4;*.webm)|*.jpg;*.jpeg;*.png;*.webp;*.gif;*.avif;*.mp4;*.webm";',
+      '$dlg.Title = "选择 Prism Lite 本地图片壁纸";',
+      '$dlg.Filter = "图片文件 (*.jpg;*.jpeg;*.png;*.webp;*.gif;*.avif)|*.jpg;*.jpeg;*.png;*.webp;*.gif;*.avif";',
       '$dlg.CheckFileExists = $true;',
       '$dlg.Multiselect = $false;',
       'if ($dlg.ShowDialog() -eq [System.Windows.Forms.DialogResult]::OK) { Write-Output $dlg.FileName }',
@@ -208,8 +209,15 @@ async function startDaemon() {
         if (typeof action.themeId === 'string') {
           themes = loadFeaturedThemes();
           const chosen = getThemeById(action.themeId);
-          settings = saveSettings(files.settingsFile, { activeThemeId: chosen.id });
+          // Mutually exclusive: picking any theme (or resetting to official default) disables wallpaper
+          settings = saveSettings(files.settingsFile, {
+            activeThemeId: chosen.id,
+            channels: { wallpaper: false },
+          });
+          await syncWallpaperServer();
+          await injector.syncChannels(settings);
           await applyActiveThemeSafe();
+          await pushWallpaperMediaSafe();
           await pushStateSafe();
         }
         break;
@@ -224,11 +232,15 @@ async function startDaemon() {
       }
       case 'set_channel': {
         if (typeof action.channel === 'string' && Object.prototype.hasOwnProperty.call(settings.channels, action.channel)) {
+          const enabled = Boolean(action.enabled);
           settings = saveSettings(files.settingsFile, {
-            channels: { [action.channel]: Boolean(action.enabled) },
+            channels: { [action.channel]: enabled },
           });
           await syncWallpaperServer();
           await injector.syncChannels(settings);
+          if (action.channel === 'wallpaper') {
+            await applyActiveThemeSafe();
+          }
           await pushWallpaperMediaSafe();
           await pushStateSafe();
         }
@@ -254,8 +266,33 @@ async function startDaemon() {
         settings = saveSettings(files.settingsFile, nextPartial);
         await syncWallpaperServer();
         await injector.syncChannels(settings);
+        if (typeof action.enable === 'boolean') {
+          await applyActiveThemeSafe();
+        }
         await pushWallpaperMediaSafe();
         await pushStateSafe();
+        break;
+      }
+      case 'set_native_theme_mode': {
+        if (action.mode === 'light' || action.mode === 'dark' || action.mode === 'system') {
+          await injector.setNativeThemeMode(action.mode);
+          await pushStateSafe();
+        }
+        break;
+      }
+      case 'host_theme_polarity_changed': {
+        if (action.mode === 'light' || action.mode === 'dark') {
+          const nextThemeId = resolveThemeForHostPolarity(
+            action.mode,
+            settings.activeThemeId,
+            Boolean(settings.channels?.wallpaper),
+          );
+          if (nextThemeId && nextThemeId !== settings.activeThemeId) {
+            settings = saveSettings(files.settingsFile, { activeThemeId: nextThemeId });
+            await applyActiveThemeSafe();
+            await pushStateSafe();
+          }
+        }
         break;
       }
       case 'pick_wallpaper_file': {
@@ -267,6 +304,7 @@ async function startDaemon() {
           });
           await syncWallpaperServer();
           await injector.syncChannels(settings);
+          await applyActiveThemeSafe();
           await pushWallpaperMediaSafe();
           await pushStateSafe();
         }

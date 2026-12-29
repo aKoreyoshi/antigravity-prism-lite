@@ -1,132 +1,224 @@
+<div align="center">
+
+<img src="assets/logo.svg" width="96" height="96" alt="antigravity-prism-lite logo" />
+
 # antigravity-prism-lite
 
-> **社区第三方开源美化插件（MIT 协议）**，与 Google LLC 无任何官方隶属关系。
+**Lightweight, modular, 100% reversible optical UI theme suite & read-only quota monitor for Google Antigravity 2.0 Desktop**
 
-为 **Google Antigravity 2.0 桌面端** 打造的轻量、克制、100% 本地可逆 UI 美化套件与个人用量监控插件。零外部 npm 运行时依赖，不修改官方 `app.asar` 文件，采用声明式按需通道架构（关闭的功能模块 `0 B` 注入，且支持随时一键无损还原官方默认外观）。
+**English (Current)** · [简体中文](./README.zh-CN.md)
 
----
+Curated Dark & Light themes · Radial `View Transition` switching · Bidirectional native polarity sync · Independent Custom Wallpaper Studio · `0/1` cursor ripple & prismatic composer borders · Dual-engine personal quota monitor · `0 B` when disabled
 
-## 核心特性（v2.1.1）
+[Themes](#-01--curated-optical-themes--radial-switching) · [Wallpaper Studio](#-02--independent-custom-wallpaper-studio) · [Interactions](#-03--micro-interactions--conversation-polish) · [Prism Dock & Quota](#-04--right-hand-prism-dock--dual-engine-quota) · [Security](#-05--security-privacy--compliance) · [Quick Start](#-06--quick-install--usage) · [Changelog](./CHANGELOG.md)
 
-- **纯标准 Sidecar + 右侧 Prism Dock**：
-  - 不向官方侧边栏塞入多余看板入口；点击右上角标题栏棱镜图标或按下 **`Alt+Shift+P`** 即可唤起右侧可折叠 **Prism Dock**（支持浮层 / 钉住两种布局）。
-- **精选 4 套原创主题 + 动态平滑切肤 + 官方亮/暗自动联动**：
-  - 竖向单列展示 2 套暗色 + 2 套亮色精选主题：**黑曜深蓝**、**星釉深夜**、**晴空水晶**、**丁香薄荷**（仓库 `src/themes/` 内另保留 5 套可扩展主题定义）。
-  - 切肤时基于 Chromium `View Transition` 从点击位置平滑径向过渡，并**自动联动同步官方客户端亮/暗模式**，彻底避免插件与客户端极性相反导致的控件对比度错乱；随时可一键还原官方默认外观。
-- **外观深度调校 & 安全自定义 CSS**：
-  - 支持调节 **圆角比例（紧凑 / 标准 / 圆润）**、**毛玻璃模糊强度（0–24px）**、**对话区字号缩放（90%–115%）**、**强调色覆盖**、**动效与性能档位（自动 / 省电 / 均衡 / 画质）**，并提供本地安全自定义 CSS 编辑器（自动拦截远端 `@import` / `url(http...)`）。
-- **全透明本地静态 / 视频壁纸**：
-  - 支持 `JPG / PNG / WebP / GIF / AVIF / MP4 / WebM` 单文件本地环回流播放，带敏感目录拦截与文件头魔数校验。
-  - 默认遮罩 `0%`、模糊 `0px`，开启壁纸时左侧会话栏同步设为全透明无遮挡；视频壁纸支持窗口失焦/后台自动暂停（0 CPU/GPU）。
-- **无边界对话流 & 跨重启输入框草稿记忆**：
-  - 对话区与输入框之间采用纯 CSS 上下双向真 Alpha `mask-image` 渐隐，消除底色断层；附带柔和 Diff 翡翠左侧条、超 14 行长代码块吸顶折叠、流式输出防抢焦点与侧栏会话无损拖拽排序。
-  - **跨客户端重启草稿记忆**：按会话自动本地保存输入框未发送内容，关闭客户端重新打开后自动恢复到对应会话输入框，发送或清空后自动擦除。
-- **用户自选双引擎个人配额监控（含 60s 冷却护栏）**：
-  - **引擎 A — `Renderer-Proxy`（默认，免装 CLI）**：在当前已连接宿主页面内只读获取个人配额与周/5h 重置时间，毫秒级响应。
-  - **引擎 B — 官方 `agy` CLI**：异步调用未修改的官方 `agy usage --json`。
-  - 支持 **6 种低频事件自动刷新**（启动、每轮对话结束、重置倒计时归零校准、切回窗口、打开面板、活跃期 2 分钟兜底），并提供旋转图标手动刷新按钮；严格遵守 60 秒强制刷新冷却护栏。
-- **桌宠预留扩展位**：Dock 内保留「桌宠」占位标签（当前暂未实现，零额外渲染与后台开销，供后续扩展）。
+<p>
+  <a href="https://github.com/aKoreyoshi/antigravity-prism-lite/releases"><img src="https://img.shields.io/badge/Release-v2.2.0-3b82f6?style=flat-square" alt="Release v2.2.0" /></a>
+  <img src="https://img.shields.io/badge/Node.js-%3E%3D22.0-16a34a?style=flat-square" alt="Node.js >= 22" />
+  <img src="https://img.shields.io/badge/Runtime%20Deps-0-0f172a?style=flat-square" alt="Zero Runtime Dependencies" />
+  <img src="https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux-1e293b?style=flat-square" alt="Platform" />
+  <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-7c3aed?style=flat-square" alt="MIT License" /></a>
+</p>
 
----
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/media/hero-dark.webp" />
+  <source media="(prefers-color-scheme: light)" srcset="docs/media/hero-light.webp" />
+  <img src="docs/media/hero-dark.webp" width="100%" alt="antigravity-prism-lite v2.2.0 hero showcase" />
+</picture>
 
-## 安全与合规原则
+<sub>Previews are rendered from this repository's real theme tokens and UI architecture on an offline optical stage. All workspaces, conversations, and quota metrics shown are fictional.</sub>
 
-1. **绝不触碰账号凭证**：不读取、提取、缓存或转发任何 OAuth Token、登录 Cookie 或宿主凭证库，不直连任何远端后端接口。
-2. **绝不篡改官方安装包**：不修改 `app.asar`、不破坏数字签名、不 Hook/拦截 `fetch` 或 `XHR` 网络请求、不做代理或额度共享。
-3. **100% 本地只读可逆**：所有主题与交互增强仅作用于本地渲染层，零外部 npm 运行时依赖，禁用或卸载即可无损还原。
+</div>
+
+> **Independent Community Project Notice**
+>
+> `antigravity-prism-lite` is an independent open-source project under the **MIT License** and is **not affiliated with or endorsed by Google LLC**. It never modifies `app.asar`, never touches OAuth tokens or cookies, never hooks `fetch`/`XHR`, and runs with **zero external npm runtime dependencies**.
 
 ---
 
-## 环境要求
+## ✨ 01 · Curated Optical Themes & Radial Switching
 
-- **Google Antigravity 2.0 桌面端**（Windows 已深度实测，支持无感一键安装；macOS / Linux 需手动附加调试启动参数）
-- **Node.js `>= 22.0.0`**（仅使用 Node.js 原生内置模块，无需 `npm install`）
+Break free from the default binary Light/Dark toggle with **4 carefully calibrated flagship themes** (2 Dark + 2 Light, plus 5 extensible palettes in `src/themes/`) designed for long-session readability and crisp surface hierarchy.
+
+<p align="center">
+  <img src="docs/media/themes-gallery.webp" width="100%" alt="Four curated optical themes: Obsidian Night, Starlight Ceramic, Daylight Crystal, and Lilac Mint" />
+</p>
+
+- **Click-origin radial `View Transition`**: Switching themes from Prism Dock triggers a smooth circular ripple expanding from your exact click coordinates (with automatic CSS fallback).
+- **Bidirectional native polarity sync**: Picking a Light or Dark plugin theme automatically syncs Antigravity's native Light/Dark mode — and switching Antigravity's own native Appearance setting automatically maps Light → **Daylight Crystal** and Dark → **Obsidian Night**.
+- **1-click lossless restore**: Return to stock Antigravity appearance at any time without restarting.
+
+<p align="center">
+  <img src="docs/media/themes-switch.webp" width="100%" alt="Animated preview of radial View Transition theme switching inside Prism Dock" />
+</p>
+
+| Featured Theme | Theme ID | Polarity & Finish | Palette Preview | Best For |
+| :--- | :--- | :--- | :--- | :--- |
+| **Obsidian Night** (黑曜深蓝) | `obsidian-night` | Dark · Glass | `#0B0F19` · `#151D30` · `#60A5FA` | Deep cool slate with icy prism highlights for night coding |
+| **Starlight Ceramic** (星釉深夜) | `ceramic-deep-night` | Dark · Matte | `#10121B` · `#1A1E2E` · `#9B8AFB` | Low-glare ceramic indigo with soft lavender accents |
+| **Daylight Crystal** (晴空水晶) | `daylight-crystal` | Light · Glass | `#F3F6FB` · `#FFFFFF` · `#3B6EF5` | Airy cool porcelain canvas with crisp azure accents |
+| **Lilac Mint** (丁香薄荷) | `ceramic-lilac-mint` | Light · Matte | `#F4F2F8` · `#FCFBFE` · `#7C5CE6` | Calm lavender-tinted matte surface with mint & violet highlights |
 
 ---
 
-## 快速安装与使用
+## 🖼️ 02 · Independent Custom Wallpaper Studio
 
-### 1. 下载代码并安装插件
+Turn your Antigravity desktop into a calm, legible visual sanctuary without sacrificing text contrast or breaking modal dialogs.
+
+<p align="center">
+  <img src="docs/media/wallpaper-studio.webp" width="100%" alt="Split showcase of Independent Custom Wallpaper Studio in Native Dark and Native Light modes" />
+</p>
+
+- **Mutual-exclusion mode with automatic theme memory**: Enabling a wallpaper cleanly pauses plugin themes while unlocking full freedom to toggle **Native Light / Native Dark** directly inside Prism Dock; disabling or clearing the wallpaper automatically restores your previous plugin theme.
+- **Optical bidirectional nonlinear fade**:
+  - **Center-to-center composition**: Full-window wallpaper spans `calc(100% + sidebarWidth)` so artwork centers naturally over the conversation canvas.
+  - **Top-arc vignette + 5-stop bottom fade**: An inverted elliptical top veil keeps titlebar icons crisp while leaving the central artwork unobstructed, and a 5-stop nonlinear gradient melts smoothly into the native canvas behind the composer.
+  - **80% frosted left sidebar**: Keeps conversation titles legible while gently letting artwork bleed across the left edge.
+- **Flexible presentation & local safety**: Supports `JPG / PNG / WebP / GIF / AVIF` served over loopback with magic-byte verification and sensitive-directory blocking (`Full Window / Home Only / Right Pane`, `Top / Center / Bottom` anchor, `Bottom Fade / Uniform Veil`, blur & coverage sliders, plus sanitized local Custom CSS). *(Dynamic video wallpaper is reserved for a future milestone.)*
+
+---
+
+## ⚡ 03 · Micro-Interactions & Conversation Polish
+
+Every visual enhancement is engineered to stay **zero-CPU at idle** and completely out of your way once you start reading or coding.
+
+<p align="center">
+  <img src="docs/media/interactive-effects.webp" width="100%" alt="Animated preview of 0/1 binary ripple matrix, cursor-tracked hover prism border, and 360-degree rotating streaming border" />
+</p>
+
+- **Empty-state `0 / 1` binary ripple matrix**: Appears exclusively on blank new-chat screens with an exact canvas `evenodd` cutout around the Welcome Dashboard and Composer; stops animating automatically when the cursor rests (`0%` idle CPU).
+- **Dual-state prismatic composer border**:
+  - **Hover spotlight**: Moving your cursor across the composer illuminates a crisp 2px horizontal-tracked prism border around `--prism-cx`.
+  - **Streaming aurora**: While Antigravity is generating a reply, the entire composer illuminates with a smooth `360°` rotating iridescent ring and extinguishes automatically upon completion.
+- **Empty-state Home Welcome Dashboard**: Centered telemetry card on new conversations (`Overview / Models / Model Quota` × `All / 30d / 7d`) with 6 local KPI cards, a theme-synced 26-week heatmap, and an **8-tier dynamic book-equivalent meter** (scaling up from *The Little Prince* through *Three-Body*, *Yongle Encyclopedia*, *Siku Quanshu*, to *Full Wikipedia*).
+- **Borderless conversation flow & productivity polish**:
+  - **True-alpha `mask-image` fade**: Eliminates harsh color seams between conversation scroll content and the composer.
+  - **Cross-restart composer draft memory**: Automatically persists unsent input per conversation in local `0600` storage (`ComposerDraftStore`), restoring seamlessly into Lexical after restart and clearing on send.
+  - **Quiet code & diff ergonomics**: Emerald left-rail soft diffs, sticky collapse headers for code blocks over 14 lines, stream focus guard, and lossless drag-reordering for sidebar sessions.
+
+---
+
+## 🎛️ 04 · Right-Hand Prism Dock & Dual-Engine Quota
+
+Click the **levitating prism icon** in the titlebar or press **`Alt + Shift + P`** to open the Shadow DOM-isolated **Prism Dock** (supports both floating overlay and pinned layouts).
+
+<p align="center">
+  <img src="docs/media/prism-dock-showcase.webp" width="100%" alt="Triple-panel showcase of Prism Dock v2: Themes & Appearance, Independent Wallpaper Studio, and Dual-Engine Quota & 0 B Channels" />
+</p>
+
+### Dual-Engine Personal Quota Monitor (Read-Only · 60s Guard)
+
+| Engine | How It Works | Latency | Requirements |
+| :--- | :--- | :--- | :--- |
+| **`Renderer-Proxy` (Default)** | Read-only host-session status query inside your active Antigravity renderer (zero token sniffing, zero external requests) | Milliseconds | Built-in — no CLI install needed |
+| **Official `agy` CLI** | Invokes unmodified official `agy usage --json` asynchronously | ~9s cold start (`0 MB` idle) | Optional official `agy` CLI (`v1.5.22+`) |
+
+- **Inline Prism Micro-Capsule**: Embedded cleanly inside the composer footer bar (`✦ [ring] 8% 42.8K · Quota 84% · ↻ 42m`) with exact `input + cache_read + output` 512K context tracking, 1-second local reset countdowns, `100% · Idle` handling for untouched full 5h buckets, and an upward hover/click detail popover.
+- **6 low-frequency refresh triggers + strict 60s cooldown**: Refreshes on startup, turn completion (`Stop` hook), countdown expiration calibration, window focus, Dock open, and 2-minute active fallback — guarded by `QuotaForceRefreshGuard` to prevent rapid polling.
+- **Declarative `0 B` on-demand channels**: Every module (capsule, drafts, clean flow, sticky code fold, focus guard, sidebar sort, home dashboard, cursor matrix) can be toggled independently with explicit teardown (`0 B` injected when off). A clean **Mascot** placeholder tab is reserved for future community extensions.
+
+---
+
+## 🛡️ 05 · Security, Privacy & Compliance
+
+All 7 automated security & architecture gates run on every `npm test`:
+
+| Gate | Guarantee |
+| :--- | :--- |
+| **Zero Runtime Dependencies** | Built exclusively on Node.js 22+ native APIs (`node:*`, native `WebSocket`). Zero third-party npm supply-chain risk. |
+| **Zero `innerHTML` / `eval`** | Strictly DOM-node construction inside Shadow DOM, fully compliant with Trusted Types and CSP. |
+| **Zero Credential Access** | Never reads, caches, or transmits OAuth tokens, cookies, or credential stores; zero remote API calls. |
+| **Minimal Loopback-Only CDP** | Binds strictly to `127.0.0.1` / `localhost` with an explicit method allowlist — `Network.*`, `Fetch.*`, `Debugger.*`, and `DOM.*` are permanently blocked. |
+| **Zero `app.asar` Tampering** | Never patches official binaries, never breaks code signatures, never hooks `fetch` or `XHR`. |
+| **Fast Non-Blocking Hooks** | `hooks/signal.mjs` writes lightweight turn signals in `< 10ms` and immediately returns `{}`. |
+| **100% Reversible Uninstall** | Disabling or uninstalling cleanly removes all injected styles and restores any patched Windows shortcuts. |
+
+---
+
+## 🚀 06 · Quick Install & Usage
+
+### Prerequisites
+- **Google Antigravity 2.0 Desktop** (deeply verified on Windows with seamless shortcut patching; supported on macOS & Linux)
+- **Node.js `>= 22.0.0`** (no `npm install` required)
+
+### 1. Clone, Verify & Install
 
 ```bash
-# 克隆仓库
-git clone https://github.com/akoreyoshi/antigravity-prism-lite.git
+git clone https://github.com/aKoreyoshi/antigravity-prism-lite.git
 cd antigravity-prism-lite
 
-# （可选）运行全部 27 项单元测试与 7 道安全门禁自检
+# Run all 30 unit tests and 7 security gates
 npm test
 
-# 安装到 Antigravity 2.0 标准插件目录（~/.gemini/config/plugins/antigravity-prism-lite）
+# Install to ~/.gemini/config/plugins/antigravity-prism-lite
 npm run install:plugin
 ```
 
-### 2. 重启 Antigravity 激活皮肤通道
+### 2. Restart Antigravity to Activate
 
-- **Windows 用户（开箱无感启动）**：
-  - 运行 `npm run install:plugin` 时会自动识别桌面（含 OneDrive / 自定义盘符桌面）、开始菜单和任务栏中指向 `Antigravity.exe` 的原版快捷方式，原位无损追加 `--remote-debugging-port=0` 并记录账本（卸载时自动还原）。
-  - **完全退出 Antigravity，再直接双击你原本的桌面 / 开始菜单图标启动即可生效。**
-  - 如遇官方版本更新覆盖快捷方式导致裸启动，后台 Sidecar 会自动补回参数并弹窗询问是否一键平滑重启（可在 Dock【模块/配额】中配置）。
-- **macOS / Linux 用户**：
-  - 通过命令行或启动脚本带 `--remote-debugging-port=0` 启动 Antigravity 即可自动挂载本机环回视觉通道，例如：
-    ```bash
-    # macOS 示例
-    open -a "Antigravity" --args --remote-debugging-port=0
-    ```
+- **Windows (Seamless Launch)**:
+  - `npm run install:plugin` automatically discovers your native `Antigravity.exe` shortcuts (Desktop including redirected/OneDrive Desktop, Start Menu, Taskbar), appends `--remote-debugging-port=0` losslessly, and records a ledger for exact rollback on uninstall.
+  - **Fully quit Antigravity** and launch it normally from your existing Desktop / Start Menu icon.
+  - If an official Antigravity update overwrites your shortcut, the sidecar's `RelaunchGuard` automatically re-patches it and offers a 1-click smooth relaunch.
+- **macOS / Linux**:
+  ```bash
+  # macOS example
+  open -a "Antigravity" --args --remote-debugging-port=0
+  ```
 
-### 3. 日常使用指南
+### 3. Optional: Install Official `agy` CLI (for Engine B)
 
-- **打开设置面板（Prism Dock）**：点击 Antigravity 右上角标题栏的 **棱镜图标**，或按快捷键 **`Alt+Shift+P`**。
-- **Dock 五大标签页**：
-  - **主题**：竖向选择 4 套精选主题（自动联动官方亮/暗模式），或点底部「恢复默认」一键无损还原。
-  - **外观**：微调圆角比例、毛玻璃模糊强度、对话区字号缩放、强调色覆盖与性能档位。
-  - **壁纸/CSS**：浏览或粘贴本地图片/视频路径开启全透明壁纸，调节遮罩透明度与模糊度，或编写本地自定义 CSS。
-  - **模块/配额**：自由切换配额引擎（`Renderer-Proxy` / `agy CLI`）、查看 5h 与周限额倒计时、按需启停任意功能通道（含输入框跨重启草稿记忆与一键清空草稿）。
-  - **桌宠**：预留功能占位说明。
-- **使用官方 `agy` CLI 配额引擎（可选）**：
-  - 默认 `Renderer-Proxy` 引擎无需安装任何额外工具即可直接读取配额；如果你希望切换到官方 `agy` CLI 引擎，在终端安装一次官方 CLI 即可：
-    ```powershell
-    # Windows PowerShell
-    irm https://antigravity.google/cli/install.ps1 | iex
-    ```
+The default `Renderer-Proxy` engine works out of the box with no extra tools. If you prefer switching to the official `agy usage --json` engine:
 
----
+```powershell
+# Windows PowerShell
+irm https://antigravity.google/cli/install.ps1 | iex
+```
 
-## 常见问题排查
-
-1. **安装后没有看到右上角棱镜图标或皮肤未生效？**
-   - 请确认已**完全退出** Antigravity（含系统托盘残留进程）并重新从桌面/开始菜单快捷方式启动；如仍未生效，可在终端运行 `npm run install:plugin` 查看是否成功修补了你的快捷方式。
-2. **同时安装了其他换肤类插件导致样式错乱或闪烁？**
-   - 多个视觉注入类插件（如 `obsidian-prism`、`nocturne-atelier` 等）同时启用时会向同一窗口重复注入样式，建议在 Antigravity 插件管理中**仅保留启用一个**换肤插件。
-3. **本地配置与草稿保存在哪里？**
-   - 全部个人配置、配额缓存与输入框草稿均只保存在本机目录：`~/.gemini/antigravity/plugin_data/antigravity-prism-lite/`（权限 `0600`），不上传任何数据。
-
----
-
-## 卸载与无损还原
+### 4. Uninstall & Lossless Rollback
 
 ```bash
-# 卸载插件并自动还原全部被修补的 Windows 原版快捷方式
+# Uninstall plugin and automatically restore all patched Windows shortcuts
 npm run uninstall:plugin
 
-# 如需同时清除本机配置文件、自定义 CSS 与草稿缓存：
+# Optional: also remove local settings, custom CSS, and composer drafts
 npm run uninstall:plugin -- --purge-data
 ```
 
 ---
 
-## 问题反馈与共同创作
+## ❓ 07 · FAQ & Contributing
 
-**如果在使用的过程中遇到任何问题，都可以提交问题或者共同创作：**
+<details>
+<summary><strong>I installed the plugin, why don't I see the Prism icon or themes yet?</strong></summary>
 
-- **遇到 Bug / 界面兼容问题 / 新想法**：欢迎直接提交 **Issue**，附带你的 Antigravity 版本、操作系统及复现截图，能帮助更快定位修复。
-- **一起完善与共建**：欢迎 **Fork & 提交 Pull Request**（如新原创主题配色、macOS/Linux 启动体验优化、桌宠扩展通道实现等）。提交前请确保本地通过全量测试与安全门禁：
-  ```bash
-  npm test
-  ```
-  所有提交须遵守本项目的核心红线：零外部运行时依赖、零 `innerHTML` 等不安全 DOM 注入、不触碰账号凭证、不修改 `app.asar`。
+Make sure Antigravity is **completely closed** (including any background tray process) and relaunched from your patched Desktop / Start Menu shortcut (or with `--remote-debugging-port=0`). Re-running `npm run install:plugin` will show the exact shortcuts patched.
+</details>
+
+<details>
+<summary><strong>Can I run this alongside other Antigravity skinning plugins?</strong></summary>
+
+Running multiple visual-injection plugins simultaneously (e.g., `obsidian-prism` or other theme injectors) can cause conflicting styles. Please keep only **one** theme plugin enabled at a time in Antigravity's Plugins Manager.
+</details>
+
+<details>
+<summary><strong>Where are my preferences, custom CSS, and saved drafts stored?</strong></summary>
+
+All local state stays strictly on your machine under `~/.gemini/antigravity/plugin_data/antigravity-prism-lite/` (`0600` permissions) and is never uploaded anywhere.
+</details>
+
+### Feedback & Contributions
+
+Encountered a bug, host UI change, or have a great theme idea? Feel free to open an **Issue** or submit a **Pull Request**! Before opening a PR, please verify all 30 tests and 7 security gates pass:
+
+```bash
+npm test
+```
+
+All contributions must uphold the core boundaries: zero runtime dependencies, zero `innerHTML` / `eval`, zero credential access, and zero `app.asar` modification.
 
 ---
 
-## 许可证
+## 📄 License
 
-本项目基于 [MIT License](./LICENSE) 开源。
+Released under the [MIT License](./LICENSE).

@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
+import vm from 'node:vm';
 import {
   CHANNEL_REGISTRY,
   buildChannelTeardownExpression,
@@ -22,22 +23,27 @@ import {
   validateWallpaperMediaFile,
 } from '../src/wallpaper/asset-server.mjs';
 
-test('v4 settings model migrates v1/v2/v3 preferences cleanly, resets legacy wallpaper scrim to 0, and clamps bounds', () => {
+test('v6 settings model migrates legacy preferences cleanly, defaults wallpaper to full-window fade, and enforces theme/wallpaper exclusivity', () => {
   const migrated = normalizeSettings({
     settingsSchemaVersion: 1,
     activeThemeId: 'warm-paper',
     showWelcomeCard: false,
     cursorAmbient: false,
     cooldownSeconds: 10,
-    wallpaper: { scrimOpacity: 0.42, blurPx: 4 },
+    wallpaper: { scrimOpacity: 0.42, blurPx: 4, fadeReach: 200, mediaOpacity: 0.05, scope: 'main', maskMode: 'bad', position: 'left' },
     appearance: { glassBlur: 99, fontScale: 50, accentOverride: 'not-a-color' },
   });
 
-  assert.equal(migrated.settingsSchemaVersion, 4);
+  assert.equal(migrated.settingsSchemaVersion, 6);
   assert.equal(migrated.activeThemeId, 'warm-paper');
   assert.equal(migrated.channels.welcomeCard, false);
   assert.equal(migrated.channels.ambient, false);
   assert.equal(migrated.channels.composerDrafts, true);
+  assert.equal(migrated.wallpaper.maskMode, 'fade');
+  assert.equal(migrated.wallpaper.fadeReach, 100);
+  assert.equal(migrated.wallpaper.mediaOpacity, 0.2);
+  assert.equal(migrated.wallpaper.scope, 'full');
+  assert.equal(migrated.wallpaper.position, 'center');
   assert.equal(migrated.wallpaper.scrimOpacity, 0);
   assert.equal(migrated.wallpaper.blurPx, 0);
   assert.equal(migrated.cooldownSeconds, 60);
@@ -45,6 +51,70 @@ test('v4 settings model migrates v1/v2/v3 preferences cleanly, resets legacy wal
   assert.equal(migrated.appearance.fontScale, 90);
   assert.equal(migrated.appearance.accentOverride, '');
   assert.equal(migrated.channels.mascot, false);
+
+  // Enabling wallpaper forces activeThemeId -> official-default (native Light/Dark)
+  const wpMode = normalizeSettings({
+    settingsSchemaVersion: 6,
+    activeThemeId: 'ceramic-lilac-mint',
+    channels: { wallpaper: true },
+    wallpaper: { sourcePath: 'F:/pic.jpg', maskMode: 'uniform', fadeReach: 65, mediaOpacity: 0.75, scope: 'home', position: 'top', fit: 'contain' },
+  });
+  assert.equal(wpMode.channels.wallpaper, true);
+  assert.equal(wpMode.activeThemeId, 'official-default');
+  assert.equal(wpMode.wallpaper.maskMode, 'uniform');
+  assert.equal(wpMode.wallpaper.fadeReach, 65);
+  assert.equal(wpMode.wallpaper.mediaOpacity, 0.75);
+  assert.equal(wpMode.wallpaper.scope, 'home');
+  assert.equal(wpMode.wallpaper.position, 'top');
+  assert.equal(wpMode.wallpaper.fit, 'contain');
+
+  // Mutual exclusivity + remember/restore round-trip via saveSettings
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'prism-exclusive-test-'));
+  const file = path.join(tmpDir, 'settings.json');
+  try {
+    // 1. User selects ceramic-lilac-mint theme
+    const sInit = saveSettings(file, { activeThemeId: 'ceramic-lilac-mint' });
+    assert.equal(sInit.activeThemeId, 'ceramic-lilac-mint');
+    assert.equal(sInit.lastPluginThemeId, 'ceramic-lilac-mint');
+    assert.equal(sInit.channels.wallpaper, false);
+
+    // 2. User enables wallpaper -> remembers ceramic-lilac-mint, disables plugin theme
+    const sWp = saveSettings(file, {
+      channels: { wallpaper: true },
+      wallpaper: { sourcePath: 'F:/pic.jpg', fadeReach: 75 },
+    });
+    assert.equal(sWp.channels.wallpaper, true);
+    assert.equal(sWp.activeThemeId, 'official-default');
+    assert.equal(sWp.lastPluginThemeId, 'ceramic-lilac-mint');
+
+    // 3. User turns OFF wallpaper -> automatically restores ceramic-lilac-mint & preserves wallpaper config
+    const sRestored = saveSettings(file, { channels: { wallpaper: false } });
+    assert.equal(sRestored.channels.wallpaper, false);
+    assert.equal(sRestored.activeThemeId, 'ceramic-lilac-mint');
+    assert.equal(sRestored.wallpaper.sourcePath, 'F:/pic.jpg');
+    assert.equal(sRestored.wallpaper.fadeReach, 75);
+
+    // 4. User switches directly from wallpaper to daylight-crystal -> updates lastPluginThemeId
+    saveSettings(file, { channels: { wallpaper: true } });
+    const sTheme = saveSettings(file, { activeThemeId: 'daylight-crystal' });
+    assert.equal(sTheme.activeThemeId, 'daylight-crystal');
+    assert.equal(sTheme.lastPluginThemeId, 'daylight-crystal');
+    assert.equal(sTheme.channels.wallpaper, false);
+    assert.equal(sTheme.wallpaper.sourcePath, 'F:/pic.jpg');
+
+    // 5. Re-enabling then disabling wallpaper now restores daylight-crystal
+    saveSettings(file, { channels: { wallpaper: true } });
+    const sRestored2 = saveSettings(file, { channels: { wallpaper: false } });
+    assert.equal(sRestored2.activeThemeId, 'daylight-crystal');
+
+    // 6. Explicitly resetting to official-default clears wallpaper and stays official-default
+    const sDefault = saveSettings(file, { activeThemeId: 'official-default', channels: { wallpaper: false } });
+    assert.equal(sDefault.activeThemeId, 'official-default');
+    assert.equal(sDefault.lastPluginThemeId, 'official-default');
+    assert.equal(sDefault.channels.wallpaper, false);
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
 });
 
 test('channel registry implements 0 B disabled policy and explicit teardown expressions', () => {
@@ -199,6 +269,24 @@ test('ComposerDraftStore persists per-conversation drafts across restarts, prune
     assert.equal(store2.get('conv:11111111-1111-1111-1111-111111111111'), null);
   } finally {
     fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+});
+
+test('all injected browser runtime scripts parse with zero syntax errors', () => {
+  const roots = [path.resolve('src/ui'), path.resolve('src/runtime')];
+  const files = [];
+  const walk = (dir) => {
+    for (const ent of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, ent.name);
+      if (ent.isDirectory()) walk(full);
+      else if (ent.name.endsWith('.js')) files.push(full);
+    }
+  };
+  roots.forEach(walk);
+  assert.ok(files.length >= 8, 'expected at least 8 browser runtime scripts');
+  for (const file of files) {
+    const src = fs.readFileSync(file, 'utf8');
+    assert.doesNotThrow(() => new vm.Script(src, { filename: file }), `syntax error in ${file}`);
   }
 });
 

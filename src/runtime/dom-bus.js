@@ -151,10 +151,16 @@
     }
   }
 
+  function isPrismaticBorderEligible() {
+    const root = document.documentElement;
+    if (!root) return false;
+    return Boolean(root.getAttribute('data-prism-theme') || root.getAttribute('data-prism-wallpaper') === 'on');
+  }
+
   function syncComposerGenerating() {
     const box = document.querySelector('[data-testid="agent-input-box"]');
     if (!box) return;
-    if (!document.documentElement.getAttribute('data-prism-theme')) {
+    if (!isPrismaticBorderEligible()) {
       box.removeAttribute('data-prism-generating');
       return;
     }
@@ -169,7 +175,7 @@
   }
 
   function onGlobalPointerMove(ev) {
-    if (!document.documentElement.getAttribute('data-prism-theme')) {
+    if (!isPrismaticBorderEligible()) {
       clearComposerHover();
       return;
     }

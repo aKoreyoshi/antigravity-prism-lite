@@ -36,6 +36,7 @@ function copyRecursive(src, dest) {
   if (stat.isDirectory()) {
     fs.mkdirSync(dest, { recursive: true });
     for (const entry of fs.readdirSync(src)) {
+      if (path.basename(src) === 'assets' && entry === 'img') continue;
       copyRecursive(path.join(src, entry), path.join(dest, entry));
     }
   } else {
@@ -66,7 +67,8 @@ function main() {
     copyRecursive(src, path.join(targetDir, rel));
   }
 
-  process.stdout.write(`Installed antigravity-prism-lite v2.1.1 to:\n  ${targetDir}\n`);
+  const pkg = JSON.parse(fs.readFileSync(path.join(PLUGIN_ROOT, 'package.json'), 'utf8'));
+  process.stdout.write(`Installed antigravity-prism-lite v${pkg.version} to:\n  ${targetDir}\n`);
 
   if (process.platform === 'win32' && !process.argv.includes('--no-patch-shortcuts')) {
     const res = patchWindowsAntigravityShortcutsSync({ ledgerFile: dataFiles.patchedShortcutsFile });

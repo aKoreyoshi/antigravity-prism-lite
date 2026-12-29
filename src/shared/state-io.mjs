@@ -7,6 +7,9 @@ export const RADIUS_SCALES = Object.freeze(['compact', 'default', 'rounded']);
 export const PERF_MODES = Object.freeze(['auto', 'performance', 'balanced', 'quality']);
 export const DOCK_TABS = Object.freeze(['themes', 'appearance', 'wallpaper', 'modules', 'mascot']);
 export const WALLPAPER_FITS = Object.freeze(['cover', 'contain']);
+export const WALLPAPER_MASK_MODES = Object.freeze(['fade', 'uniform']);
+export const WALLPAPER_SCOPES = Object.freeze(['home', 'main', 'full']);
+export const WALLPAPER_POSITIONS = Object.freeze(['top', 'center', 'bottom']);
 export const ACCENT_PRESETS = Object.freeze([
   '',
   '#60A5FA',
@@ -40,6 +43,11 @@ export const DEFAULT_CHANNELS = Object.freeze({
 
 export const DEFAULT_WALLPAPER = Object.freeze({
   sourcePath: '',
+  maskMode: 'fade',
+  fadeReach: 85,
+  mediaOpacity: 1,
+  scope: 'full',
+  position: 'center',
   scrimOpacity: 0,
   blurPx: 0,
   fit: 'cover',
@@ -47,8 +55,9 @@ export const DEFAULT_WALLPAPER = Object.freeze({
 });
 
 export const DEFAULT_SETTINGS = Object.freeze({
-  settingsSchemaVersion: 4,
+  settingsSchemaVersion: 6,
   activeThemeId: 'obsidian-night',
+  lastPluginThemeId: 'obsidian-night',
   quotaEngine: 'renderer-proxy',
   appearance: DEFAULT_APPEARANCE,
   channels: DEFAULT_CHANNELS,
@@ -180,8 +189,16 @@ export function normalizeSettings(raw) {
   };
 
   const migrateLegacyScrim = stored.settingsSchemaVersion !== undefined && prevVersion < 4;
+  const migrateScopeToFull = stored.settingsSchemaVersion !== undefined && prevVersion < 6;
   const wallpaper = {
     sourcePath: typeof rawWallpaper.sourcePath === 'string' ? rawWallpaper.sourcePath.trim().slice(0, 1024) : '',
+    maskMode: WALLPAPER_MASK_MODES.includes(rawWallpaper.maskMode) ? rawWallpaper.maskMode : DEFAULT_WALLPAPER.maskMode,
+    fadeReach: Math.round(clamp(rawWallpaper.fadeReach, 45, 100, DEFAULT_WALLPAPER.fadeReach)),
+    mediaOpacity: Math.round(clamp(rawWallpaper.mediaOpacity, 0.2, 1, DEFAULT_WALLPAPER.mediaOpacity) * 100) / 100,
+    scope: migrateScopeToFull
+      ? 'full'
+      : (WALLPAPER_SCOPES.includes(rawWallpaper.scope) ? rawWallpaper.scope : DEFAULT_WALLPAPER.scope),
+    position: WALLPAPER_POSITIONS.includes(rawWallpaper.position) ? rawWallpaper.position : DEFAULT_WALLPAPER.position,
     scrimOpacity: migrateLegacyScrim
       ? 0
       : Math.round(clamp(rawWallpaper.scrimOpacity, 0, 1, DEFAULT_WALLPAPER.scrimOpacity) * 100) / 100,
@@ -199,11 +216,25 @@ export function normalizeSettings(raw) {
     capsulePosition = 'composer-inline';
   }
 
+  // Strict mutual exclusivity: Custom Wallpaper mode disables plugin themes so
+  // native Antigravity Light/Dark polarity works cleanly without theme conflicts.
+  let activeThemeId = typeof stored.activeThemeId === 'string' && stored.activeThemeId.trim()
+    ? stored.activeThemeId.trim()
+    : DEFAULT_SETTINGS.activeThemeId;
+  let lastPluginThemeId = typeof stored.lastPluginThemeId === 'string' && stored.lastPluginThemeId.trim()
+    ? stored.lastPluginThemeId.trim()
+    : (activeThemeId !== 'official-default' ? activeThemeId : DEFAULT_SETTINGS.lastPluginThemeId);
+  if (channels.wallpaper) {
+    if (activeThemeId !== 'official-default') {
+      lastPluginThemeId = activeThemeId;
+    }
+    activeThemeId = 'official-default';
+  }
+
   return {
-    settingsSchemaVersion: 4,
-    activeThemeId: typeof stored.activeThemeId === 'string' && stored.activeThemeId.trim()
-      ? stored.activeThemeId.trim()
-      : DEFAULT_SETTINGS.activeThemeId,
+    settingsSchemaVersion: 6,
+    activeThemeId,
+    lastPluginThemeId,
     quotaEngine: QUOTA_ENGINES.includes(stored.quotaEngine)
       ? stored.quotaEngine
       : DEFAULT_SETTINGS.quotaEngine,
@@ -249,6 +280,28 @@ export function saveSettings(settingsFile, partial) {
     channels: patch.channels ? { ...current.channels, ...patch.channels } : current.channels,
     wallpaper: patch.wallpaper ? { ...current.wallpaper, ...patch.wallpaper } : current.wallpaper,
   };
+  // Enforce mutual exclusivity and remember/restore latest theme & wallpaper state:
+  // - Enabling wallpaper remembers the current plugin theme in lastPluginThemeId and switches to official-default
+  // - Disabling wallpaper (without explicitly picking another theme) automatically restores lastPluginThemeId
+  // - Selecting a theme disables wallpaper (preserving all wallpaper settings) and updates lastPluginThemeId
+  const explicitTheme = typeof patch.activeThemeId === 'string' && patch.activeThemeId.trim()
+    ? patch.activeThemeId.trim()
+    : '';
+  if (patch.channels?.wallpaper === true) {
+    if (current.activeThemeId && current.activeThemeId !== 'official-default') {
+      merged.lastPluginThemeId = current.activeThemeId;
+    }
+    merged.activeThemeId = 'official-default';
+  } else if (patch.channels?.wallpaper === false && !explicitTheme) {
+    if (current.channels?.wallpaper) {
+      merged.activeThemeId = current.lastPluginThemeId || DEFAULT_SETTINGS.lastPluginThemeId;
+    }
+  } else if (explicitTheme) {
+    merged.lastPluginThemeId = explicitTheme;
+    if (explicitTheme !== 'official-default') {
+      merged.channels = { ...merged.channels, wallpaper: false };
+    }
+  }
   // Mirror legacy keys if caller patched them directly
   if (typeof patch.showWelcomeCard === 'boolean' && (!patch.channels || patch.channels.welcomeCard === undefined)) {
     merged.channels = { ...merged.channels, welcomeCard: patch.showWelcomeCard };

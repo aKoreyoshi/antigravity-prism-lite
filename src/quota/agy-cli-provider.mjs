@@ -23,7 +23,7 @@ export class AgyCliProvider extends QuotaProvider {
       return createDegradedQuotaSnapshot(
         'cli_missing',
         'AGY_NOT_FOUND',
-        '未检测到官方 agy CLI，换肤与本地只读日志统计不受影响。',
+        '未检测到官方 agy CLI，换肤与使用统计不受影响。',
         previousSnapshot,
       );
     }

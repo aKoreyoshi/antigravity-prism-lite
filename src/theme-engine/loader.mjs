@@ -28,6 +28,26 @@ export const FEATURED_THEME_IDS = Object.freeze([
   'ceramic-lilac-mint',
 ]);
 
+export const DEFAULT_DARK_THEME_ID = 'obsidian-night';
+export const DEFAULT_LIGHT_THEME_ID = 'daylight-crystal';
+
+/**
+ * Resolves the target plugin theme when the user switches Antigravity's own native
+ * Appearance Light/Dark mode while a plugin theme is active:
+ * - Native Light -> daylight-crystal (晴空水晶)
+ * - Native Dark  -> obsidian-night (黑曜深蓝)
+ * Returns null if wallpaper mode or official-default is active, or if polarity already matches.
+ */
+export function resolveThemeForHostPolarity(hostMode, currentThemeId, wallpaperEnabled = false, themesDir = THEMES_DIR) {
+  if (wallpaperEnabled) return null;
+  if (!currentThemeId || currentThemeId === OFFICIAL_DEFAULT_THEME.id) return null;
+  if (hostMode !== 'light' && hostMode !== 'dark') return null;
+  const current = getThemeById(currentThemeId, themesDir);
+  if (!current || current.id === OFFICIAL_DEFAULT_THEME.id) return null;
+  if (current.mode === hostMode) return null;
+  return hostMode === 'light' ? DEFAULT_LIGHT_THEME_ID : DEFAULT_DARK_THEME_ID;
+}
+
 const REQUIRED_TOKENS = [
   'canvas',
   'sidebar',

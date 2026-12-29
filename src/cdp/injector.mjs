@@ -294,7 +294,13 @@ export class CdpThemeInjector {
       const restoreHostPolarity = () => {
         const snap = window.__prismHostPolaritySnapshot;
         if (!snap) return;
+        const STALE_EXTRA = ['dark-theme', 'theme-dark', 'light-theme', 'theme-light'];
         for (const cls of [...DARK_CLASSES, ...LIGHT_CLASSES]) {
+          if (STALE_EXTRA.includes(cls)) {
+            if (root) root.classList.remove(cls);
+            if (body) body.classList.remove(cls);
+            continue;
+          }
           if (root) root.classList.toggle(cls, snap.rootClasses.includes(cls));
           if (body) body.classList.toggle(cls, snap.bodyClasses.includes(cls));
         }
@@ -314,48 +320,97 @@ export class CdpThemeInjector {
           try { window.__prismPolarityObserver.disconnect(); } catch {}
           window.__prismPolarityObserver = null;
         }
+        if (window.__prismThemeModeDisposable) {
+          try {
+            if (typeof window.__prismThemeModeDisposable.dispose === 'function') {
+              window.__prismThemeModeDisposable.dispose();
+            } else if (typeof window.__prismThemeModeDisposable === 'function') {
+              window.__prismThemeModeDisposable();
+            }
+          } catch {}
+          window.__prismThemeModeDisposable = null;
+        }
+      };
+
+      const detectAuthoritativeHostPolarity = () => {
+        try {
+          const tmp = findNativeThemeModeProvider();
+          if (tmp && typeof tmp.getState === 'function') {
+            const st = tmp.getState();
+            if (st === 3) return 'dark';
+            if (st === 2) return 'light';
+            if (st === 1 && typeof window.matchMedia === 'function') {
+              return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+            }
+          }
+        } catch {}
+        const bodyAgy = body ? body.getAttribute('data-agy-theme') : null;
+        if (bodyAgy === 'dark' || bodyAgy === 'light') return bodyAgy;
+        const rootAgy = root ? root.getAttribute('data-agy-theme') : null;
+        if (rootAgy === 'dark' || rootAgy === 'light') return rootAgy;
+        if (body && body.classList.contains('dark')) return 'dark';
+        if (body && body.classList.contains('light')) return 'light';
+        return null;
+      };
+
+      const notifyHostPolarityIfChanged = (mode, explicitMode = null) => {
+        if (window.__prismSyncingPolarity) return;
+        if (!root || !root.getAttribute('data-prism-theme')) return;
+        // Ignore updates triggered by our own programmatic syncNativeHostThemeMode()
+        if (Date.now() < (window.__prismSelfSyncingNativeUntil || 0)) return;
+        const actualHostMode = explicitMode || detectAuthoritativeHostPolarity();
+        if (!actualHostMode || actualHostMode === mode) return;
+
+        // Update stored snapshot and notify sidecar to switch to matching default plugin theme
+        // (Light -> daylight-crystal, Dark -> obsidian-night)
+        if (window.__prismHostPolaritySnapshot) {
+          const snap = window.__prismHostPolaritySnapshot;
+          snap.bodyClasses = actualHostMode === 'dark' ? ['dark'] : [];
+          snap.rootColorScheme = actualHostMode;
+          if (snap.bodyAgyTheme !== null) snap.bodyAgyTheme = actualHostMode;
+        }
+        clearTimeout(window.__prismHostPolarityEmitTimer);
+        window.__prismHostPolarityEmitTimer = setTimeout(() => {
+          try {
+            if (typeof window.__prismLiteBridge === 'function') {
+              window.__prismLiteBridge(JSON.stringify({
+                type: 'host_theme_polarity_changed',
+                mode: actualHostMode,
+              }));
+            }
+          } catch {}
+        }, 30);
       };
 
       const startPolarityObserver = (mode) => {
         stopPolarityObserver();
-        if (typeof MutationObserver !== 'function') return;
-        const obs = new MutationObserver(() => {
-          if (window.__prismSyncingPolarity) return;
-          if (!root || !root.getAttribute('data-prism-theme')) return;
-          const wantDark = mode === 'dark';
-          const hostFlippedToDark = Boolean(
-            (body && (body.classList.contains('dark') || body.getAttribute('data-agy-theme') === 'dark')) ||
-            (root && root.classList.contains('dark'))
-          );
-          const hostFlippedToLight = Boolean(
-            (body && (body.classList.contains('light') || body.getAttribute('data-agy-theme') === 'light')) ||
-            (root && root.classList.contains('light'))
-          );
-          const schemeMismatch = root.style.colorScheme && root.style.colorScheme !== (wantDark ? 'dark' : 'light');
-          const polarityMismatch = (wantDark && hostFlippedToLight && !hostFlippedToDark) ||
-            (!wantDark && hostFlippedToDark) ||
-            schemeMismatch;
-          if (!polarityMismatch) return;
-
-          // Update host native snapshot if user switched official Antigravity theme in Settings
-          if (window.__prismHostPolaritySnapshot && (hostFlippedToDark !== wantDark || hostFlippedToLight === wantDark)) {
-            const snap = window.__prismHostPolaritySnapshot;
-            if (hostFlippedToDark && !wantDark) {
-              snap.bodyClasses = ['dark', 'dark-theme', 'theme-dark'];
-              snap.rootColorScheme = 'dark';
-              if (snap.bodyAgyTheme !== null) snap.bodyAgyTheme = 'dark';
-            } else if (hostFlippedToLight && wantDark) {
-              snap.bodyClasses = ['light', 'light-theme', 'theme-light'];
-              snap.rootColorScheme = 'light';
-              if (snap.bodyAgyTheme !== null) snap.bodyAgyTheme = 'light';
-            }
+        // 1. Primary: subscribe directly to Antigravity's native themeModeProvider.onDidChange
+        try {
+          const tmp = findNativeThemeModeProvider();
+          if (tmp && typeof tmp.onDidChange === 'function') {
+            window.__prismThemeModeDisposable = tmp.onDidChange((nextVal) => {
+              const st = typeof nextVal === 'number' ? nextVal : (typeof tmp.getState === 'function' ? tmp.getState() : null);
+              let resolved = null;
+              if (st === 3) resolved = 'dark';
+              else if (st === 2) resolved = 'light';
+              else if (st === 1 && typeof window.matchMedia === 'function') {
+                resolved = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+              }
+              notifyHostPolarityIfChanged(mode, resolved);
+            });
           }
-          applyPolarity(mode);
-        });
-        const opts = { attributes: true, attributeFilter: ['class', 'data-agy-theme', 'style'] };
-        if (root) obs.observe(root, opts);
-        if (body) obs.observe(body, opts);
-        window.__prismPolarityObserver = obs;
+        } catch {}
+
+        // 2. Fallback: watch root & body polarity attributes in case preset changes bypass themeModeProvider
+        if (typeof MutationObserver === 'function') {
+          const obs = new MutationObserver(() => {
+            notifyHostPolarityIfChanged(mode);
+          });
+          const opts = { attributes: true, attributeFilter: ['class', 'data-agy-theme', 'style'] };
+          if (root) obs.observe(root, opts);
+          if (body) obs.observe(body, opts);
+          window.__prismPolarityObserver = obs;
+        }
       };
 
       const applyPolarity = (mode) => {
@@ -441,6 +496,7 @@ export class CdpThemeInjector {
         if (mode !== 'dark' && mode !== 'light') return false;
         const targetEnum = mode === 'dark' ? 3 : 2; // Antigravity ThemeMode enum: 1=system, 2=light, 3=dark
         try {
+          window.__prismSelfSyncingNativeUntil = Date.now() + 900;
           const tmp = findNativeThemeModeProvider();
           if (!tmp) return false;
           if (tmp.getState() !== targetEnum) {
@@ -449,11 +505,11 @@ export class CdpThemeInjector {
           // Keep host polarity snapshot aligned with the newly synced native light/dark mode
           const snap = captureHostSnapshot();
           if (mode === 'dark') {
-            snap.bodyClasses = ['dark', 'dark-theme', 'theme-dark'];
+            snap.bodyClasses = ['dark'];
             snap.rootColorScheme = 'dark';
             if (snap.bodyAgyTheme !== null) snap.bodyAgyTheme = 'dark';
           } else {
-            snap.bodyClasses = ['light', 'light-theme', 'theme-light'];
+            snap.bodyClasses = [];
             snap.rootColorScheme = 'light';
             if (snap.bodyAgyTheme !== null) snap.bodyAgyTheme = 'light';
           }
@@ -602,6 +658,91 @@ export class CdpThemeInjector {
     if (!this.session) return;
     await this.applyThemeCss('official-default', '', 'system');
     await this.applyCustomCss('');
+  }
+
+  /**
+   * Switches Antigravity's own native Light/Dark/System theme mode (read-only traversal of
+   * host React Context themeModeProvider) so users in Wallpaper Mode can freely toggle native
+   * Light/Dark right from Prism Dock without plugin theme interference.
+   */
+  async setNativeThemeMode(mode) {
+    if (!this.session) return false;
+    const targetEnum = mode === 'dark' ? 3 : mode === 'light' ? 2 : 1; // 1=system, 2=light, 3=dark
+    const expression = `(() => {
+      const targetEnum = ${targetEnum};
+      const findProvider = () => {
+        try {
+          const cached = window.__prismThemeModeProviderRef;
+          const unwrapped = cached && typeof cached.deref === 'function' ? cached.deref() : cached;
+          if (unwrapped && typeof unwrapped.pushUpdate === 'function' && typeof unwrapped.getState === 'function') {
+            return unwrapped;
+          }
+        } catch {}
+        try {
+          const rootEl = document.getElementById('root') || document.body;
+          if (!rootEl) return null;
+          const fk = Object.keys(rootEl).find((k) => k.startsWith('__reactContainer$') || k.startsWith('__reactFiber$'));
+          if (!fk || !rootEl[fk]) return null;
+          const q = [rootEl[fk]];
+          const seen = new Set();
+          let idx = 0;
+          while (idx < q.length && seen.size < 2600) {
+            const f = q[idx++];
+            if (!f || seen.has(f)) continue;
+            seen.add(f);
+            const v = f.memoizedProps && f.memoizedProps.value;
+            const tmp = v && typeof v === 'object' ? v.themeModeProvider : null;
+            if (tmp && typeof tmp.pushUpdate === 'function' && typeof tmp.getState === 'function') {
+              try {
+                window.__prismThemeModeProviderRef = typeof WeakRef === 'function' ? new WeakRef(tmp) : tmp;
+              } catch {}
+              return tmp;
+            }
+            if (f.child) q.push(f.child);
+            if (f.sibling) q.push(f.sibling);
+          }
+        } catch {}
+        return null;
+      };
+      try {
+        const tmp = findProvider();
+        if (!tmp) return false;
+        tmp.pushUpdate(targetEnum);
+        const isDark = targetEnum === 3;
+        // Strip any stale non-native polarity classes so Antigravity's native Light/Dark DOM stays clean
+        const stale = ['dark-theme', 'theme-dark', 'light-theme', 'theme-light'];
+        for (const cls of stale) {
+          document.documentElement?.classList?.remove(cls);
+          document.body?.classList?.remove(cls);
+        }
+        if (targetEnum === 2 || targetEnum === 3) {
+          if (document.documentElement) {
+            document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';
+          }
+          if (document.body) {
+            document.body.classList.toggle('dark', isDark);
+            document.body.classList.toggle('light', !isDark);
+            document.body.setAttribute('data-agy-theme', isDark ? 'dark' : 'light');
+          }
+        }
+        // Keep stored host polarity snapshot in sync so restoring default never reverts user's native choice
+        if (window.__prismHostPolaritySnapshot && (targetEnum === 2 || targetEnum === 3)) {
+          window.__prismHostPolaritySnapshot.bodyClasses = isDark ? ['dark'] : [];
+          window.__prismHostPolaritySnapshot.rootColorScheme = isDark ? 'dark' : 'light';
+          if (window.__prismHostPolaritySnapshot.bodyAgyTheme !== null) {
+            window.__prismHostPolaritySnapshot.bodyAgyTheme = isDark ? 'dark' : 'light';
+          }
+        }
+        return true;
+      } catch {
+        return false;
+      }
+    })();`;
+    try {
+      return Boolean(await this.evaluateReadOnly(expression));
+    } catch {
+      return false;
+    }
   }
 
   disconnect() {

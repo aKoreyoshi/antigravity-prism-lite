@@ -13,8 +13,7 @@
  * - 100% pure DOM element APIs (zero innerHTML / unsafe sinks)
  */
 (function initPrismLiteWelcomeCard() {
-  const RUNTIME_VERSION = '2.4.0';
-  if (window.__prismLiteWelcomeInitialized && window.__prismLiteWelcomeVersion === RUNTIME_VERSION) return;
+  const RUNTIME_VERSION = '2.6.0';
   if (typeof window.__prismLiteDisposeWelcome === 'function') {
     window.__prismLiteDisposeWelcome();
   }
@@ -30,6 +29,7 @@
   let activeTab = 'overview'; // overview | models | quota
   let activeRange = 'all';    // all | 30d | 7d
   let observer = null;
+  let polarityObserver = null;
   let resizeObserver = null;
   let observedComposer = null;
   let observedPane = null;
@@ -217,8 +217,33 @@
     return null;
   }
 
+  function hasOpenHostModal() {
+    const dialogs = document.querySelectorAll('[role="dialog"], [role="alertdialog"], [data-slot="dialog-content"]');
+    for (const d of dialogs) {
+      if (d.closest('[data-prism-lite="1"]') || d.closest('[data-prism-managed="true"]')) continue;
+      const r = d.getBoundingClientRect();
+      if (r.width > 120 && r.height > 80) return true;
+    }
+    return false;
+  }
+
+  function isRightAuxPaneOpenOrNarrow(composerRect) {
+    const auxSplit = document.querySelector('[data-testid="aux-pane-split"]');
+    if (auxSplit) {
+      let visiblePanes = 0;
+      for (const child of Array.from(auxSplit.children || [])) {
+        const r = child.getBoundingClientRect();
+        if (r.width >= 140 && r.height >= 160) visiblePanes += 1;
+      }
+      if (visiblePanes >= 2) return true;
+    }
+    if (composerRect && composerRect.width < 520) return true;
+    return false;
+  }
+
   function isNewEmptyConversation() {
     if (Date.now() < suppressShowUntil) return false;
+    if (hasOpenHostModal()) return false;
 
     // Existing conversation routes always carry /c/<uuid>
     const pathname = String(window.location?.pathname || '');
@@ -228,6 +253,7 @@
     if (!composer) return false;
     const rect = composer.getBoundingClientRect();
     if (rect.width < 100 || rect.height < 20) return false;
+    if (isRightAuxPaneOpenOrNarrow(rect)) return false;
 
     // Immediately treat as non-empty if generating or any conversation turn/message exists
     const nonEmptyMarkers = document.querySelectorAll(
@@ -481,17 +507,26 @@
       : { left: sidebarRight, top: 46, width: Math.max(320, window.innerWidth - sidebarRight), height: window.innerHeight - 46 };
 
     const composerRect = composer ? composer.getBoundingClientRect() : null;
-    // Pixel-exact horizontal center matching native composer & greeting inside main workspace pane
-    const centerX = composerRect && composerRect.width > 300
-      ? composerRect.left + composerRect.width / 2
-      : paneRect.left + paneRect.width / 2;
+    // Pixel-exact horizontal center matching native composer & greeting inside main workspace pane,
+    // strictly clamped so the welcome card can never cross over the left sidebar.
+    const minLeft = Math.max(Math.round(paneRect.left), Math.round(sidebarRight)) + 16;
+    const maxRight = Math.min(window.innerWidth, Math.round(paneRect.right)) - 16;
+    const availW = Math.max(300, maxRight - minLeft);
 
     const preferredWidth = composerRect && composerRect.width > 300
       ? Math.max(composerRect.width, 740)
       : 756;
-    const cardWidth = Math.max(340, Math.min(776, Math.round(preferredWidth), Math.round(paneRect.width - 40)));
+    const cardWidth = Math.max(320, Math.min(776, Math.round(preferredWidth), availW));
 
-    host.style.left = `${Math.round(centerX)}px`;
+    const rawCenterX = composerRect && composerRect.width > 300
+      ? composerRect.left + composerRect.width / 2
+      : minLeft + availW / 2;
+    const clampedCenterX = Math.max(
+      minLeft + cardWidth / 2,
+      Math.min(maxRight - cardWidth / 2, rawCenterX),
+    );
+
+    host.style.left = `${Math.round(clampedCenterX)}px`;
     host.style.width = `${cardWidth}px`;
     host.style.transform = 'translateX(-50%)';
     host.style.bottom = 'auto';
@@ -546,7 +581,10 @@
   function attachResizeObservers() {
     if (typeof ResizeObserver !== 'function') return;
     if (!resizeObserver) {
-      resizeObserver = new ResizeObserver(scheduleAnchorSync);
+      resizeObserver = new ResizeObserver(() => {
+        scheduleSyncVisibility();
+        scheduleAnchorSync();
+      });
     }
     const composer = document.querySelector('[data-testid="agent-input-box"]');
     const pane = findWorkspacePane(composer);
@@ -817,12 +855,37 @@
   const card = el('div', 'card');
   shadow.appendChild(card);
 
+  function isHostNativeDark() {
+    const body = document.body;
+    const root = document.documentElement;
+    const bodyAgy = body ? body.getAttribute('data-agy-theme') : null;
+    if (bodyAgy === 'light') return false;
+    if (bodyAgy === 'dark') return true;
+    const rootAgy = root ? root.getAttribute('data-agy-theme') : null;
+    if (rootAgy === 'light') return false;
+    if (rootAgy === 'dark') return true;
+    try {
+      const ref = window.__prismThemeModeProviderRef;
+      const tmp = ref && typeof ref.deref === 'function' ? ref.deref() : ref;
+      if (tmp && typeof tmp.getState === 'function') {
+        const st = tmp.getState();
+        if (st === 2) return false;
+        if (st === 3) return true;
+      }
+    } catch {}
+    if (body && body.classList.contains('dark')) return true;
+    if (body && body.classList.contains('light')) return false;
+    if (document.querySelector('#root .dark')) return true;
+    if (root && root.style.colorScheme === 'light') return false;
+    if (root && root.style.colorScheme === 'dark') return true;
+    try {
+      return Boolean(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    } catch {
+      return true;
+    }
+  }
+
   function applyPalette(theme) {
-    const vars = [
-      '--card', '--sub', '--text', '--muted', '--border',
-      '--accent', '--accent-end', '--accent-soft', '--accent-border', '--track',
-      '--radius-lg', '--glass-blur',
-    ];
     const app = latestState?.settings?.appearance || {};
     const wpOn = Boolean(latestState?.settings?.channels?.wallpaper && latestState?.settings?.wallpaper?.sourcePath);
     const override = typeof app.accentOverride === 'string' && /^#[0-9a-fA-F]{6}$/.test(app.accentOverride)
@@ -851,7 +914,23 @@
       card.style.setProperty('--accent-border', override ? `color-mix(in srgb, ${override} 35%, transparent)` : theme.tokens.accentBorder);
       card.style.setProperty('--track', theme.tokens.track);
     } else {
-      vars.forEach((v) => card.style.removeProperty(v));
+      const isDark = isHostNativeDark();
+      const natAccent = override || (isDark ? '#60A5FA' : '#2563EB');
+      const natAccentEnd = override || (isDark ? '#818CF8' : '#6366F1');
+      card.style.setProperty('--card', isDark
+        ? (wpOn ? 'rgba(17, 22, 34, 0.76)' : 'rgba(18, 23, 35, 0.94)')
+        : (wpOn ? 'rgba(255, 255, 255, 0.78)' : 'rgba(255, 255, 255, 0.94)'));
+      card.style.setProperty('--sub', isDark
+        ? (wpOn ? 'rgba(28, 36, 52, 0.68)' : 'rgba(28, 36, 52, 0.86)')
+        : (wpOn ? 'rgba(241, 245, 249, 0.76)' : 'rgba(241, 245, 249, 0.90)'));
+      card.style.setProperty('--text', isDark ? '#E8EEF9' : '#0F172A');
+      card.style.setProperty('--muted', isDark ? '#94A3B8' : '#475569');
+      card.style.setProperty('--border', isDark ? 'rgba(148, 163, 184, 0.22)' : 'rgba(15, 23, 42, 0.14)');
+      card.style.setProperty('--accent', natAccent);
+      card.style.setProperty('--accent-end', natAccentEnd);
+      card.style.setProperty('--accent-soft', isDark ? 'rgba(96, 165, 250, 0.16)' : 'rgba(37, 99, 235, 0.12)');
+      card.style.setProperty('--accent-border', isDark ? 'rgba(96, 165, 250, 0.36)' : 'rgba(37, 99, 235, 0.32)');
+      card.style.setProperty('--track', isDark ? 'rgba(148, 163, 184, 0.20)' : 'rgba(15, 23, 42, 0.12)');
     }
   }
 
@@ -864,9 +943,9 @@
     const cells = [
       { label: '会话数', value: String(slice.sessionCount || 0) },
       { label: '消息数', value: String(slice.messageCount || 0) },
-      { label: 'Token 总量', value: formatShort(slice.totalTokens || 0), tip: '仅统计本机已保存会话' },
+      { label: 'Token 总量', value: formatShort(slice.totalTokens || 0) },
       { label: '活跃天数', value: String(slice.activeDays || 0) },
-      { label: '缓存命中率', value: `${((slice.cacheHitRate || 0) * 100).toFixed(1)}%`, tip: '基于本机只读日志计算' },
+      { label: '缓存命中率', value: `${((slice.cacheHitRate || 0) * 100).toFixed(1)}%` },
       { label: '最常用模型', value: shortenModelName(rawModel), tip: rawModel, isModel: true },
     ];
     cells.forEach((c) => {
@@ -881,13 +960,10 @@
     split.appendChild(grid);
 
     // Right column: GitHub-style aligned 26-week heatmap
-    const scale = theme?.heatScale || [
-      'rgba(148,163,184,0.14)',
-      'rgba(96,165,250,0.30)',
-      'rgba(96,165,250,0.54)',
-      'rgba(96,165,250,0.78)',
-      '#60A5FA',
-    ];
+    const fallbackScale = isHostNativeDark()
+      ? ['rgba(148,163,184,0.14)', 'rgba(96,165,250,0.30)', 'rgba(96,165,250,0.54)', 'rgba(96,165,250,0.78)', '#60A5FA']
+      : ['rgba(15,23,42,0.08)', 'rgba(37,99,235,0.25)', 'rgba(37,99,235,0.48)', 'rgba(37,99,235,0.74)', '#2563EB'];
+    const scale = theme?.heatScale || fallbackScale;
     const aligned = slice.heatmap26wAligned?.days?.length
       ? slice.heatmap26wAligned
       : buildFallbackAlignedHeatmap(slice.heatmap24w);
@@ -932,8 +1008,10 @@
     hmPanel.appendChild(hmScroll);
 
     const foot = el('div', 'hm-foot');
-    const story = el('span', 'hm-story', `≈ ${slice.waldenBooks || 0} 本《瓦尔登湖》 · 仅本机日志`);
-    story.title = `当前范围本机累计 Token 约相当于 ${slice.waldenBooks || 0} 本《瓦尔登湖》（不含云端未落盘会话）`;
+    const eq = slice.bookEquivalent;
+    const eqText = eq?.displayText || `≈ ${slice.waldenBooks || 0} 本《瓦尔登湖》`;
+    const story = el('span', 'hm-story', eqText);
+    story.title = `当前范围累计 Token ${eqText}`;
     const legend = el('span', 'hm-legend');
     legend.appendChild(el('span', '', 'Less'));
     scale.forEach((clr) => {
@@ -1149,6 +1227,15 @@
 
   observer = new MutationObserver(scheduleSyncVisibility);
   observer.observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-cascade-id'] });
+  polarityObserver = new MutationObserver(() => {
+    const activeTheme = getActiveTheme(latestState);
+    if (!activeTheme || !activeTheme.tokens) {
+      renderCard();
+    }
+  });
+  const polOpts = { attributes: true, attributeFilter: ['class', 'data-agy-theme', 'style'] };
+  polarityObserver.observe(document.documentElement, polOpts);
+  if (document.body) polarityObserver.observe(document.body, polOpts);
   document.addEventListener('pointerdown', onProactiveHidePointerDown, true);
   document.addEventListener('keydown', onProactiveHideKeyDown, true);
   window.addEventListener('popstate', onRouteChange);
@@ -1177,6 +1264,7 @@
 
   window.__prismLiteDisposeWelcome = function disposeWelcome() {
     if (observer) observer.disconnect();
+    if (polarityObserver) polarityObserver.disconnect();
     if (resizeObserver) resizeObserver.disconnect();
     if (debounceTimer) clearTimeout(debounceTimer);
     if (clockTimer) clearInterval(clockTimer);

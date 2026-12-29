@@ -1,17 +1,27 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" fill="none">
   <defs>
-    <linearGradient id="prismGrad" x1="20" y1="18" x2="108" y2="110" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#60A5FA"/>
-      <stop offset="52%" stop-color="#818CF8"/>
-      <stop offset="100%" stop-color="#4FD1A5"/>
+    <linearGradient id="prismLeft" x1="20" y1="18" x2="62" y2="88" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E0F2FE"/>
+      <stop offset="45%" stop-color="#38BDF8"/>
+      <stop offset="100%" stop-color="#2DD4BF"/>
     </linearGradient>
-    <linearGradient id="prismFill" x1="64" y1="20" x2="64" y2="108" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#60A5FA" stop-opacity="0.28"/>
-      <stop offset="100%" stop-color="#4FD1A5" stop-opacity="0.12"/>
+    <linearGradient id="prismRight" x1="66" y1="16" x2="108" y2="90" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#A5B4FC"/>
+      <stop offset="52%" stop-color="#818CF8"/>
+      <stop offset="100%" stop-color="#C084FC"/>
+    </linearGradient>
+    <linearGradient id="prismBase" x1="24" y1="100" x2="104" y2="108" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="50%" stop-color="#EC4899"/>
+      <stop offset="100%" stop-color="#FBBF24"/>
     </linearGradient>
   </defs>
-  <polygon points="64,18 110,102 18,102" fill="url(#prismFill)" stroke="url(#prismGrad)" stroke-width="6" stroke-linejoin="round"/>
-  <line x1="64" y1="18" x2="64" y2="102" stroke="url(#prismGrad)" stroke-width="3.5" stroke-opacity="0.7"/>
-  <line x1="64" y1="62" x2="108" y2="102" stroke="#4FD1A5" stroke-width="3" stroke-opacity="0.6"/>
-  <circle cx="64" cy="62" r="5" fill="#E8EEF9"/>
+  <!-- Floating left optical facet -->
+  <path d="M 60 14 L 18 89 C 16.6 91.5 18.4 94.5 21.2 94.5 L 55 82 C 57.5 81 59.2 78.7 59.4 76 L 62.2 16 C 62.3 13.6 61.1 12.1 60 14 Z" fill="url(#prismLeft)"/>
+  <!-- Floating right optical facet (clean antigravity negative gap) -->
+  <path d="M 68 14 L 110 89 C 111.4 91.5 109.6 94.5 106.8 94.5 L 73 82 C 70.5 81 68.8 78.7 68.6 76 L 65.8 16 C 65.7 13.6 66.9 12.1 68 14 Z" fill="url(#prismRight)"/>
+  <!-- Levitating bottom spectrum prism bar -->
+  <path d="M 27 104 L 64 90 L 101 104 C 103.8 105 103.1 109.5 100.1 109.5 L 27.9 109.5 C 24.9 109.5 24.2 105 27 104 Z" fill="url(#prismBase)"/>
+  <!-- Subtle specular crest on left edge -->
+  <path d="M 59.6 18 L 24 84" stroke="#FFFFFF" stroke-opacity="0.55" stroke-width="2" stroke-linecap="round"/>
 </svg>
