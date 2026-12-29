@@ -15,8 +15,8 @@ All notable changes to `antigravity-prism-lite` are documented in this file.
   - Added `BOOK_EQUIVALENT_TIERS` and `computeBookEquivalent()` scaling across 8 literary tiers (*The Little Prince* → *Walden* → *Three-Body Trilogy* → *Zizhi Tongjian* → *Twenty-Four Histories* → *Yongle Encyclopedia* → *Siku Quanshu* → *Full Wikipedia*).
 - **Levitating Crystal Prism Logo**:
   - Redesigned `assets/logo.svg` and matching titlebar/Dock vector emblem.
-- **Bilingual Documentation & Offline Showcase Suite**:
-  - Published complete English ([README.md](./README.md)) and Simplified Chinese ([README.zh-CN.md](./README.zh-CN.md)) documentation with dark/light adaptive hero banners, 4-theme gallery, Prism Dock showcase, wallpaper studio comparison, and animated WebP interaction previews.
+- **Bilingual Documentation & Real Desktop Showcase**:
+  - Published Simplified Chinese default ([README.md](./README.md)) and English ([README.en.md](./README.en.md)) documentation with real sanitized desktop screenshots and animated WebP clips covering all 4 themes, live theme switching, dark/light custom wallpaper fade, bottom micro-capsule popover, and Prism Dock panels.
 - **Runtime Script Syntax Gate**:
   - Added automated syntax verification across all injected browser runtime scripts (`30/30` tests passing).
 
