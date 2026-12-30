@@ -8,7 +8,6 @@ All notable changes to `antigravity-prism-lite` are documented in this file.
 - **Built-in Browser Pane Occlusion (Electron Browser Hole Cutout)**:
   - Added real-time `clip-path: polygon(evenodd, ...)` cutout (`syncBrowserHoleCutout`) in `src/ui/wallpaper/runtime.js` tracking `[data-browser-hole]:not([data-browser-hole="false"])` and `body[data-has-browser-hole="true"]` via `MutationObserver` & `ResizeObserver`, so Antigravity's built-in browser pane renders cleanly while the left chat pane keeps the custom wallpaper.
   - Updated `src/theme-engine/host-adapter.css` to keep `html`, `body`, and `[data-browser-hole]` transparent whenever a native browser hole is open, preventing plugin themes from blocking embedded webpages.
-  - Added regression test coverage (`31/31` tests passing).
 
 ## [2.2.0] - 2026-12-30
 
@@ -23,10 +22,8 @@ All notable changes to `antigravity-prism-lite` are documented in this file.
   - Added `BOOK_EQUIVALENT_TIERS` and `computeBookEquivalent()` scaling across 8 literary tiers (*The Little Prince* → *Walden* → *Three-Body Trilogy* → *Zizhi Tongjian* → *Twenty-Four Histories* → *Yongle Encyclopedia* → *Siku Quanshu* → *Full Wikipedia*).
 - **Levitating Crystal Prism Logo**:
   - Redesigned `assets/logo.svg` and matching titlebar/Dock vector emblem.
-- **Bilingual Documentation & Real Desktop Showcase**:
-  - Published Simplified Chinese default ([README.md](./README.md)) and English ([README.en.md](./README.en.md)) documentation with real sanitized desktop screenshots and animated WebP clips covering all 4 themes, live theme switching, dark/light custom wallpaper fade, bottom micro-capsule popover, and Prism Dock panels.
-- **Runtime Script Syntax Gate**:
-  - Added automated syntax verification across all injected browser runtime scripts (`30/30` tests passing).
+- **Bilingual Documentation**:
+  - Published Simplified Chinese default ([README.md](./README.md)) and English ([README.en.md](./README.en.md)) documentation with desktop previews covering all 4 themes, live theme switching, dark/light custom wallpaper fade, bottom micro-capsule popover, and Prism Dock panels.
 
 ### Fixed
 - **5h Full-Quota Idle Timer Alignment**: Normalized `remainingFraction >= 0.9999` buckets to `resetTime: null, timerState: 'idle'` so untouched 100% 5-hour windows display `Idle` / `未计时` instead of placeholder rolling countdowns.

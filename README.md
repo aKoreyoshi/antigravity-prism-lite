@@ -26,22 +26,7 @@
   <img src="docs/media/hero-dark.webp" width="100%" alt="antigravity-prism-lite 实际界面效果" />
 </picture>
 
-<sub>实机截图，仅隐去了左侧个人历史对话列表。</sub>
-
 </div>
-
----
-
-## 为什么做这个插件
-
-Antigravity 官方自带的外观只有基础浅色和深色两档，平时写代码看久了有点单调；同时我又经常想顺手看一眼当前账号的 5 小时 / 周额度还剩多少、什么时候重置。市面上有些工具功能做得很全，但我自己只想留一个干净、轻一点、不折腾 `app.asar` 也不碰账号 Token 的小插件，用不惯随时能一键恢复原样。
-
-于是就有了 `antigravity-prism-lite`：
-
-- 纯 Node.js 22+ 编写，**零外部 npm 运行时依赖**；
-- 不改安装包、不拦截网络请求、不读任何登录凭证；
-- 每个小功能都能单独开关，关掉就不会往页面里注入代码（`0 B`）；
-- 禁用或卸载后无损还原官方默认外观和快捷方式。
 
 ---
 
@@ -179,12 +164,12 @@ npm run uninstall:plugin -- --purge-data
 
 ## 安全边界与常见问题
 
-插件只在本机渲染层工作，代码里自带 7 项自动化检查：
-- 零外部 npm 运行时依赖，不碰 `app.asar`、不破坏签名、不 Hook `fetch` / `XHR`；
+插件仅在本地渲染层生效：
+- 纯 Node.js 22+ 实现，零外部 npm 运行时依赖；不修改 `app.asar`，不破坏签名，不拦截 `fetch` / `XHR`；
 - 不读取、缓存或上传任何 OAuth Token、Cookie 或账号凭证；
-- 本地调试连接锁死 `127.0.0.1` / `localhost` 与最小权限白名单（永久禁用 `Network.*`、`Fetch.*`、`Debugger.*`、`DOM.*`）；
-- 界面全部用安全 DOM API + Shadow DOM 构建，零 `innerHTML` / `eval`；
-- 生命周期钩子脚本 `< 10ms` 返回 `{}`，不阻塞对话。
+- 本地调试通道仅限 `127.0.0.1` / `localhost` 与最小权限白名单（禁用 `Network.*`、`Fetch.*`、`Debugger.*`、`DOM.*`）；
+- 界面全部使用标准 DOM API 与 Shadow DOM 构建，无 `innerHTML` / `eval`；
+- 所有模块按需启停（关闭即 `0 B` 注入），卸载即可无损还原官方默认外观与快捷方式。
 
 <details>
 <summary><strong>装完之后没看到右上角的棱镜图标，或者主题没生效？</strong></summary>
@@ -208,11 +193,7 @@ npm run uninstall:plugin -- --purge-data
 
 ## 反馈与参与
 
-使用中碰到 Bug、官方更新后样式错位，或者有新配色和想法，欢迎直接提 Issue 或 PR。提 PR 前跑一下本地测试确认 30 项单测与安全门禁都通过即可：
-
-```bash
-npm test
-```
+使用中遇到问题、客户端升级后样式适配异常，或有新配色与功能建议，欢迎提交 Issue 或 Pull Request。
 
 ---
 

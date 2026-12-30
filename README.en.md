@@ -23,25 +23,10 @@ A lightweight, reversible theme plugin for Google Antigravity 2.0 Desktop, with 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/media/hero-dark.webp" />
   <source media="(prefers-color-scheme: light)" srcset="docs/media/hero-light.webp" />
-  <img src="docs/media/hero-dark.webp" width="100%" alt="antigravity-prism-lite live desktop screenshot" />
+  <img src="docs/media/hero-dark.webp" width="100%" alt="antigravity-prism-lite desktop preview" />
 </picture>
 
-<sub>Real desktop captures with only the left personal conversation list removed.</sub>
-
 </div>
-
----
-
-## Why I Built This
-
-Antigravity ships with just basic Light and Dark modes, which gets tiring during long coding sessions. I also wanted a quick way to glance at my 5-hour / weekly quota and reset countdown without installing a heavy all-in-one suite, patching `app.asar`, or touching OAuth credentials.
-
-`antigravity-prism-lite` keeps things simple and clean:
-
-- Built on pure Node.js 22+ with **zero external npm runtime dependencies**;
-- Never modifies `app.asar`, never hooks `fetch`/`XHR`, never reads credentials or cookies;
-- Every feature channel can be toggled independently (`0 B` injected when off);
-- Disabling or uninstalling cleanly restores stock Antigravity appearance and shortcuts.
 
 ---
 
@@ -179,12 +164,12 @@ npm run uninstall:plugin -- --purge-data
 
 ## Safety Boundaries & FAQ
 
-Everything runs locally in the presentation layer, backed by 7 automated test gates:
-- Zero external npm runtime dependencies; never touches `app.asar`, never breaks signatures, never hooks `fetch` or `XHR`;
-- Never reads, caches, or sends OAuth tokens, cookies, or credential stores;
-- Local CDP is locked to `127.0.0.1` / `localhost` with a minimal allowlist (`Network.*`, `Fetch.*`, `Debugger.*`, and `DOM.*` are permanently blocked);
-- Pure DOM API + Shadow DOM construction (zero `innerHTML` / `eval`);
-- Lifecycle hooks finish in `< 10ms` and return `{}` immediately.
+Everything runs locally in the presentation layer:
+- Pure Node.js 22+ with zero external npm runtime dependencies; never touches `app.asar`, never breaks signatures, never hooks `fetch` or `XHR`;
+- Never reads, caches, or transmits OAuth tokens, cookies, or credential stores;
+- Local CDP is locked to `127.0.0.1` / `localhost` with a minimal allowlist (`Network.*`, `Fetch.*`, `Debugger.*`, and `DOM.*` are permanently disabled);
+- Built with standard DOM APIs and Shadow DOM (no `innerHTML` / `eval`);
+- Every module can be toggled independently (`0 B` injected when off), and uninstalling cleanly restores default appearance and shortcuts.
 
 <details>
 <summary><strong>I installed it, but I don't see the titlebar icon or themes yet?</strong></summary>
@@ -208,11 +193,7 @@ Everything stays locally in `~/.gemini/antigravity/plugin_data/antigravity-prism
 
 ## Feedback & Contributions
 
-Found a bug, a selector break after an Antigravity update, or want to add a theme? Issues and PRs are welcome. Before opening a PR, run the test suite to make sure all 30 tests and 7 security gates pass:
-
-```bash
-npm test
-```
+If you run into a bug, host UI change, or have theme and feature ideas, feel free to open an Issue or Pull Request.
 
 ---
 
