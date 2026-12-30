@@ -9,7 +9,7 @@
 **简体中文** · [English](./README.en.md)
 
 <p>
-  <a href="https://github.com/aKoreyoshi/antigravity-prism-lite/releases"><img src="https://img.shields.io/badge/Release-v2.2.1-3b82f6?style=flat-square" alt="Release v2.2.1" /></a>
+  <a href="https://github.com/aKoreyoshi/antigravity-prism-lite/releases"><img src="https://img.shields.io/badge/Release-v2.2.2-3b82f6?style=flat-square" alt="Release v2.2.2" /></a>
   <img src="https://img.shields.io/badge/Node.js-%3E%3D22.0-16a34a?style=flat-square" alt="Node.js >= 22" />
   <img src="https://img.shields.io/badge/Dependencies-0-0f172a?style=flat-square" alt="零外部运行时依赖" />
   <img src="https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux-1e293b?style=flat-square" alt="Platform" />

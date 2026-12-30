@@ -310,3 +310,15 @@ test('wallpaper layer punches transparent evenodd cutout for native Electron bro
   );
 });
 
+test('composer .surface-composer never clips native slash-command or mention popups with overflow: hidden', () => {
+  const hostCss = fs.readFileSync(path.resolve('src/theme-engine/host-adapter.css'), 'utf8');
+  const wpSrc = fs.readFileSync(path.resolve('src/ui/wallpaper/runtime.js'), 'utf8');
+  for (const [label, src] of [['host-adapter.css', hostCss], ['wallpaper/runtime.js', wpSrc]]) {
+    const blocks = src.match(/\.surface-composer\s*\{[^}]*\}/g) || [];
+    assert.ok(blocks.length > 0, `expected .surface-composer rule in ${label}`);
+    for (const blk of blocks) {
+      assert.doesNotMatch(blk, /overflow\s*:\s*hidden/i, `${label} must not set overflow: hidden on .surface-composer`);
+    }
+  }
+});
+

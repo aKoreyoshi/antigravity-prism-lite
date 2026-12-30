@@ -205,7 +205,7 @@
 
     html[data-prism-wallpaper="on"] [data-testid="agent-input-box"] .surface-composer {
       position: relative !important;
-      overflow: hidden !important;
+      overflow: visible !important;
       padding: 2px !important;
       border-radius: 22px !important;
       background: color-mix(in srgb, var(--card, var(--background, #151d30)) 36%, transparent) !important;

@@ -2,6 +2,12 @@
 
 All notable changes to `antigravity-prism-lite` are documented in this file.
 
+## [2.2.2] - 2026-12-30
+
+### Fixed
+- **Composer `/` Slash Command & `@` Mention Popups**:
+  - Removed `overflow: hidden` clipping and redundant outer `backdrop-filter` on `.surface-composer` in both Plugin Theme mode (`src/theme-engine/host-adapter.css`) and Custom Wallpaper mode (`src/ui/wallpaper/runtime.js`), restoring native `/` slash-command and `@` mention autocomplete popups while preserving the dual-state prismatic composer border.
+
 ## [2.2.1] - 2026-12-30
 
 ### Fixed

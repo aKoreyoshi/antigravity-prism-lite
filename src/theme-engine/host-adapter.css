@@ -252,7 +252,7 @@ html[data-prism-theme] body[data-prism-theme] [data-testid="agent-input-box"] {
 
 html[data-prism-theme] body[data-prism-theme] [data-testid="agent-input-box"] .surface-composer {
   position: relative !important;
-  overflow: hidden !important;
+  overflow: visible !important;
   padding: 2px !important;
   border-radius: 22px !important;
   background: var(--prism-subcard) !important;
@@ -377,8 +377,6 @@ html[data-prism-theme] body[data-prism-theme] [data-testid="agent-input-box"] {
 
 html[data-prism-theme] body[data-prism-theme] [data-testid="agent-input-box"] .surface-composer {
   border-radius: var(--prism-radius-lg, 20px) !important;
-  backdrop-filter: blur(var(--prism-glass-blur, 16px)) !important;
-  -webkit-backdrop-filter: blur(var(--prism-glass-blur, 16px)) !important;
 }
 
 html[data-prism-theme] body[data-prism-theme] [data-testid="agent-input-box"] .surface-composer-card {
