@@ -290,3 +290,23 @@ test('all injected browser runtime scripts parse with zero syntax errors', () =>
   }
 });
 
+test('wallpaper layer punches transparent evenodd cutout for native Electron browser holes and theme CSS preserves hole transparency', () => {
+  const wpSrc = fs.readFileSync(path.resolve('src/ui/wallpaper/runtime.js'), 'utf8');
+  assert.match(wpSrc, /syncBrowserHoleCutout/, 'wallpaper runtime must implement browser-hole cutout');
+  assert.match(wpSrc, /polygon\(evenodd,/, 'wallpaper cutout must use polygon(evenodd, ...)');
+  assert.match(wpSrc, /data-has-browser-hole/, 'wallpaper runtime must watch body[data-has-browser-hole]');
+  assert.match(wpSrc, /\[data-browser-hole\]:not\(\[data-browser-hole="false"\]\)/, 'wallpaper runtime must protect [data-browser-hole]');
+
+  const hostCss = fs.readFileSync(path.resolve('src/theme-engine/host-adapter.css'), 'utf8');
+  assert.match(
+    hostCss,
+    /body\[data-prism-theme\]\[data-has-browser-hole="true"\][\s\S]*background-color:\s*transparent\s*!important/,
+    'host-adapter.css must keep body transparent when native browser hole is open',
+  );
+  assert.match(
+    hostCss,
+    /\[data-browser-hole\]:not\(\[data-browser-hole="false"\]\)/,
+    'host-adapter.css must keep [data-browser-hole] transparent',
+  );
+});
+

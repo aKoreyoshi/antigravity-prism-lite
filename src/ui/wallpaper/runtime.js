@@ -277,6 +277,16 @@
       background-color: color-mix(in srgb, var(--card, var(--background, #151d30)) 76%, transparent) !important;
     }
 
+    /* Preserve Electron native WebContentsView punch-through holes when built-in browser pane is open */
+    html[data-prism-wallpaper="on"] [data-browser-hole]:not([data-browser-hole="false"]),
+    html[data-prism-wallpaper="on"] body[data-has-browser-hole="true"] [data-pane-id][data-has-browser-hole="true"],
+    html[data-prism-wallpaper="on"] body[data-has-drawer-browser-hole="true"] [data-browser-hole]:not([data-browser-hole="false"]) {
+      background-color: transparent !important;
+      background-image: none !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+    }
+
     /* Home greeting: pure text only (no background pill or border) */
     html[data-prism-wallpaper="on"][data-prism-wallpaper-visible="1"][data-prism-empty-chat="1"] [data-prism-greeting="1"] {
       background: transparent !important;
@@ -502,6 +512,9 @@
       || tid === 'user-message-bubble'
       || tid === 'modal-backdrop'
     ) {
+      return true;
+    }
+    if (el.hasAttribute('data-browser-hole') && el.getAttribute('data-browser-hole') !== 'false') {
       return true;
     }
     if (el.classList && (el.classList.contains('surface-composer') || el.classList.contains('surface-composer-card'))) {
@@ -793,6 +806,97 @@
     mediaEl.style.width = sidebarW > 0 ? `calc(100% + ${sidebarW}px)` : '100%';
   }
 
+  function collectBrowserHoleRects() {
+    const body = document.body;
+    const hasHoleFlag = Boolean(
+      body
+      && (body.getAttribute('data-has-browser-hole') === 'true'
+        || body.getAttribute('data-has-drawer-browser-hole') === 'true'),
+    );
+
+    const nodes = Array.from(document.querySelectorAll('[data-browser-hole]:not([data-browser-hole="false"])'));
+    const rects = [];
+    for (const node of nodes) {
+      const r = node.getBoundingClientRect();
+      if (r.width >= 8 && r.height >= 8) {
+        rects.push({ left: r.left, top: r.top, right: r.right, bottom: r.bottom });
+      }
+    }
+
+    if (rects.length === 0 && hasHoleFlag) {
+      const fallbackNodes = Array.from(
+        document.querySelectorAll(
+          '[data-side-panel-body][data-has-browser-hole="true"], [data-pane-id][data-has-browser-hole="true"]',
+        ),
+      );
+      for (const node of fallbackNodes) {
+        const r = node.getBoundingClientRect();
+        if (r.width >= 40 && r.height >= 40) {
+          rects.push({ left: r.left, top: r.top, right: r.right, bottom: r.bottom });
+        }
+      }
+    }
+
+    return { hasHoleFlag, rects };
+  }
+
+  /**
+   * Builds a CSS `polygon(evenodd, ...)` clip-path that punches transparent rectangular
+   * cutout holes out of #ag-prism-lite-wallpaper-layer for every active Electron
+   * WebContentsView browser hole so embedded webpages are NEVER occluded by the wallpaper.
+   */
+  function syncBrowserHoleCutout(layerLeft, layerTop, layerWidth, layerHeight) {
+    if (!layerEl) return;
+    const { hasHoleFlag, rects } = collectBrowserHoleRects();
+    if (!hasHoleFlag && rects.length === 0) {
+      layerEl.style.clipPath = 'none';
+      layerEl.style.webkitClipPath = 'none';
+      layerEl.style.visibility = 'visible';
+      return;
+    }
+
+    if (rects.length === 0 && hasHoleFlag) {
+      // Browser hole flag is active but hole geometry hasn't laid out yet: avoid occluding it.
+      layerEl.style.visibility = 'hidden';
+      return;
+    }
+
+    const W = Math.max(1, Math.round(layerWidth));
+    const H = Math.max(1, Math.round(layerHeight));
+    const localHoles = [];
+    for (const hr of rects) {
+      const x0 = Math.max(0, Math.floor(hr.left - layerLeft));
+      const y0 = Math.max(0, Math.floor(hr.top - layerTop));
+      const x1 = Math.min(W, Math.ceil(hr.right - layerLeft));
+      const y1 = Math.min(H, Math.ceil(hr.bottom - layerTop));
+      if (x1 - x0 >= 2 && y1 - y0 >= 2) {
+        localHoles.push({ x0, y0, x1, y1 });
+      }
+    }
+
+    layerEl.style.visibility = 'visible';
+    if (localHoles.length === 0) {
+      layerEl.style.clipPath = 'none';
+      layerEl.style.webkitClipPath = 'none';
+      return;
+    }
+
+    const pts = [`0px 0px`, `${W}px 0px`, `${W}px ${H}px`, `0px ${H}px`, `0px 0px`];
+    for (const h of localHoles) {
+      pts.push(
+        `${h.x0}px ${h.y0}px`,
+        `${h.x0}px ${h.y1}px`,
+        `${h.x1}px ${h.y1}px`,
+        `${h.x1}px ${h.y0}px`,
+        `${h.x0}px ${h.y0}px`,
+        `0px 0px`,
+      );
+    }
+    const clipVal = `polygon(evenodd, ${pts.join(', ')})`;
+    layerEl.style.clipPath = clipVal;
+    layerEl.style.webkitClipPath = clipVal;
+  }
+
   function syncLayerGeometry() {
     if (!layerEl) return;
     if (currentScope !== 'main') {
@@ -804,6 +908,7 @@
       syncMediaFraming();
       syncLeftSidebarVeil();
       syncTopArchVeil();
+      syncBrowserHoleCutout(0, 0, window.innerWidth, window.innerHeight);
       return;
     }
     const b = computeLayerBounds(currentScope);
@@ -815,13 +920,17 @@
     syncMediaFraming();
     syncLeftSidebarVeil();
     syncTopArchVeil();
+    syncBrowserHoleCutout(b.left, b.top, b.width, b.height);
   }
 
   function refreshResizeTargets() {
     if (typeof ResizeObserver !== 'function') return;
+    const holeNodes = Array.from(document.querySelectorAll('[data-browser-hole]:not([data-browser-hole="false"])'));
     const targets = [
       document.querySelector('[data-testid="overview-panel-host"]'),
       document.querySelector('[data-testid="conversation-list-sidebar"]'),
+      document.querySelector('[data-testid="aux-pane-split"]'),
+      ...holeNodes,
     ].filter(Boolean);
 
     const same = targets.length === observedTargets.length
@@ -912,8 +1021,13 @@
     if (polarityObserver || typeof MutationObserver !== 'function') return;
     polarityObserver = new MutationObserver(() => {
       syncBackdropPalette();
+      syncLayerGeometry();
+      refreshResizeTargets();
     });
-    const opts = { attributes: true, attributeFilter: ['class', 'data-agy-theme', 'style'] };
+    const opts = {
+      attributes: true,
+      attributeFilter: ['class', 'data-agy-theme', 'style', 'data-has-browser-hole', 'data-has-drawer-browser-hole'],
+    };
     if (document.documentElement) polarityObserver.observe(document.documentElement, opts);
     if (document.body) polarityObserver.observe(document.body, opts);
   }

@@ -2,6 +2,14 @@
 
 All notable changes to `antigravity-prism-lite` are documented in this file.
 
+## [2.2.1] - 2026-12-30
+
+### Fixed
+- **Built-in Browser Pane Occlusion (Electron Browser Hole Cutout)**:
+  - Added real-time `clip-path: polygon(evenodd, ...)` cutout (`syncBrowserHoleCutout`) in `src/ui/wallpaper/runtime.js` tracking `[data-browser-hole]:not([data-browser-hole="false"])` and `body[data-has-browser-hole="true"]` via `MutationObserver` & `ResizeObserver`, so Antigravity's built-in browser pane renders cleanly while the left chat pane keeps the custom wallpaper.
+  - Updated `src/theme-engine/host-adapter.css` to keep `html`, `body`, and `[data-browser-hole]` transparent whenever a native browser hole is open, preventing plugin themes from blocking embedded webpages.
+  - Added regression test coverage (`31/31` tests passing).
+
 ## [2.2.0] - 2026-12-30
 
 ### Added

@@ -9,7 +9,7 @@
 **简体中文** · [English](./README.en.md)
 
 <p>
-  <a href="https://github.com/aKoreyoshi/antigravity-prism-lite/releases"><img src="https://img.shields.io/badge/Release-v2.2.0-3b82f6?style=flat-square" alt="Release v2.2.0" /></a>
+  <a href="https://github.com/aKoreyoshi/antigravity-prism-lite/releases"><img src="https://img.shields.io/badge/Release-v2.2.1-3b82f6?style=flat-square" alt="Release v2.2.1" /></a>
   <img src="https://img.shields.io/badge/Node.js-%3E%3D22.0-16a34a?style=flat-square" alt="Node.js >= 22" />
   <img src="https://img.shields.io/badge/Dependencies-0-0f172a?style=flat-square" alt="零外部运行时依赖" />
   <img src="https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux-1e293b?style=flat-square" alt="Platform" />
@@ -26,8 +26,22 @@
   <img src="docs/media/hero-dark.webp" width="100%" alt="antigravity-prism-lite 实际界面效果" />
 </picture>
 
+<sub>实机截图，仅隐去了左侧个人历史对话列表。</sub>
 
 </div>
+
+---
+
+## 为什么做这个插件
+
+Antigravity 官方自带的外观只有基础浅色和深色两档，平时写代码看久了有点单调；同时我又经常想顺手看一眼当前账号的 5 小时 / 周额度还剩多少、什么时候重置。市面上有些工具功能做得很全，但我自己只想留一个干净、轻一点、不折腾 `app.asar` 也不碰账号 Token 的小插件，用不惯随时能一键恢复原样。
+
+于是就有了 `antigravity-prism-lite`：
+
+- 纯 Node.js 22+ 编写，**零外部 npm 运行时依赖**；
+- 不改安装包、不拦截网络请求、不读任何登录凭证；
+- 每个小功能都能单独开关，关掉就不会往页面里注入代码（`0 B`）；
+- 禁用或卸载后无损还原官方默认外观和快捷方式。
 
 ---
 

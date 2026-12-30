@@ -105,8 +105,19 @@ body[data-prism-theme] {
   color: var(--prism-text) !important;
 }
 
+/* Preserve Electron native WebContentsView browser punch-through holes */
+html[data-prism-theme]:has(> body[data-has-browser-hole="true"]),
+html[data-prism-theme]:has(> body[data-has-drawer-browser-hole="true"]),
+html[data-prism-theme] body[data-prism-theme][data-has-browser-hole="true"],
+html[data-prism-theme] body[data-prism-theme][data-has-drawer-browser-hole="true"],
+html[data-prism-theme] [data-browser-hole]:not([data-browser-hole="false"]),
+html[data-prism-theme] [data-pane-id][data-has-browser-hole="true"] {
+  background-color: transparent !important;
+  background-image: none !important;
+}
+
 /* Canvas background stays solid under z-index:2 blend-mode 0/1 ambient canvas */
-html[data-prism-theme] [data-testid="conversation-view"] {
+html[data-prism-theme] [data-testid="conversation-view"]:not([data-has-browser-hole="true"]) {
   background-color: var(--prism-canvas) !important;
   background-image: var(--prism-aura) !important;
   background-attachment: local !important;
